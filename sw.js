@@ -4,8 +4,8 @@ const VERSION = 'v1';
 // gimel-h1-math is served from the same origin, so only ever delete caches with our own prefix.
 const PREFIX = 'gimel-math-t2-';
 const CACHE = PREFIX + VERSION;
-const CORE = ['./', 'index.html', 'manifest.webmanifest', 'favicon-robot.svg',
-  'icons/robot-192.png', 'icons/robot-512.png', 'icons/robot-apple-touch.png',
+const CORE = ['./', 'index.html', 'manifest.webmanifest', 'favicon-robot2.svg',
+  'icons/robot2-192.png', 'icons/robot2-512.png', 'icons/robot2-apple-touch.png',
   'fonts/suez-one-hebrew-400-normal.woff2',
   'fonts/gveret-levin-hebrew-400-normal.woff2', 'fonts/gveret-levin-latin-400-normal.woff2',
   'fonts/assistant-hebrew-wght-normal.woff2', 'fonts/assistant-latin-wght-normal.woff2'];
