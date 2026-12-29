@@ -204,6 +204,15 @@ button{font-family:inherit;touch-action:manipulation;cursor:pointer;color:inheri
 .colx .op{display:grid;place-items:center;font:800 32px/1 var(--num);transform:translateY(-24px)}
 .colx .res{grid-column:2/-1;display:grid;grid-template-columns:subgrid;border-top:3px solid var(--ink)}
 .colx b.q{background:var(--note);outline:2px dashed var(--ink);outline-offset:-4px}
+/* the workbook table the child fills in, square by square */
+.tbl small{background:var(--ink);color:#fff;padding:5px 0;border-inline-start:1px solid #fff}
+.tbl .cel{height:48px;padding:0;border:1px solid var(--rule);border-radius:0;background:var(--paper);font:800 34px/1 var(--num);display:grid;place-items:center}
+.tbl .cel.cur{background:var(--note);outline:3px solid var(--ink);outline-offset:-3px}
+.tbl .cel.bad{background:var(--redl);color:var(--pen)}
+.tbl.good .res .cel{background:var(--greenl);color:var(--green)}
+.tbl .cry{justify-self:center;width:40px;height:34px;margin-bottom:5px;padding:0;border:2px dashed var(--ink2);border-radius:6px;background:var(--paper);color:var(--pen);font:800 22px/1 var(--num)}
+.tbl .cry.on{border-style:solid;border-color:var(--pen)}
+.tres{border-bottom:3px solid var(--ink);min-width:2.2em;min-height:1.2em;text-align:center;white-space:pre}
 .vnote{font-size:15px;color:var(--ink2);text-align:center}
 .wordnum{font:800 clamp(23px,6.4vw,33px)/1.35 var(--display);text-align:center;padding:8px 4px}
 .wlab{font-size:18px;font-weight:700;line-height:1.3}
@@ -234,6 +243,7 @@ button{font-family:inherit;touch-action:manipulation;cursor:pointer;color:inheri
 .ansbox .cln+i{border:0}
 .ansbox.empty i:last-child{background:var(--note)}
 .ansbox.shake,.choice.shake{animation:shake .45s}
+.tbl.shake,.cel.shake{animation:shake .45s}
 @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 .answer.over .keypad,.answer.over .checkrow{display:none}
 .ansbox.good{background:var(--greenl);border-color:var(--green);color:var(--green)}
@@ -379,7 +389,7 @@ button{font-family:inherit;touch-action:manipulation;cursor:pointer;color:inheri
   .progress{margin-bottom:10px}.progress i{height:18px;font-size:13px}
   .bot-mini{width:44px;height:48px}.qhead{margin-bottom:4px}
   .key{height:46px}.ansbox i{height:48px;font-size:32px}.ansbox{margin-bottom:10px}
-  .colx b{height:40px;font-size:28px}.colx .op{transform:translateY(-20px)}
+  .colx b,.tbl .cel{height:36px;font-size:27px}.tbl .cry{height:26px;margin-bottom:3px}.tbl small{padding:1px 0}.tblwrap{flex-direction:row-reverse;justify-content:center;gap:4px}.tblwrap .bignum{font-size:25px}.tblwrap .vnote{display:none}.visual:has(.tblwrap){margin-top:0}.colx .op{transform:translateY(-20px)}
   #game{position:relative}.topbar{margin-bottom:8px}
   #game.active{grid-template-columns:minmax(0,1fr) minmax(260px,320px);column-gap:20px}
   .qhead{position:absolute;top:0;left:96px;width:min(300px,38vw);flex-direction:row}.bubble{font-size:20px;min-height:0}
@@ -396,9 +406,23 @@ button{font-family:inherit;touch-action:manipulation;cursor:pointer;color:inheri
   .qnum{margin:0}.prompt{font-size:20px;line-height:1.35}.visual{margin:8px 0 0}.vcol{gap:6px}
   .bignum{padding:2px 6px}.hintbtn{margin-top:8px;padding:7px 12px;font-size:16px}
   .answer{margin-top:10px}.ansbox{margin-bottom:8px}.ansbox i{height:44px;font-size:30px}
-  .key{height:46px}.keypad{gap:6px}.colx b{height:36px;font-size:27px}.colx .op{transform:translateY(-18px)}
+  .key{height:46px}.keypad{gap:6px}.colx b,.tbl .cel{height:36px;font-size:27px}.tbl .cry{height:30px;margin-bottom:3px}.tbl small{padding:2px 0}.colx .op{transform:translateY(-18px)}
   .clock svg{width:min(170px,46vw)}.setclock svg{width:min(230px,66vw)}.digi{font-size:34px;padding:8px 18px}
   .choice{min-height:54px;padding:6px}
+}
+/* the fill-in table on phones: the table and the whole keypad stay on one screen */
+@media (orientation:portrait) and (max-width:699px){
+  .visual:has(.tblwrap){margin-top:6px}.tblwrap{gap:5px}.tblwrap .bignum{font-size:28px;padding:0 6px}
+  .tbl .cel,.tbl b{height:40px;font-size:29px}.tbl .cry{height:28px;margin-bottom:3px}.tbl small{padding:2px 0}
+  #game:has(.tblwrap) .hintbtn{margin-top:8px;padding:7px 14px}#game:has(.tblwrap) .answer{margin-top:10px}
+}
+@media (orientation:portrait) and (max-height:740px){
+  .tbl .cel,.tbl b{height:32px;font-size:25px}.tbl .cry{height:26px}.tblwrap .bignum{font-size:24px}
+  #game:has(.tblwrap) .key{height:41px}#game:has(.tblwrap) .hintbtn{margin-top:4px;padding:5px 12px}
+}
+@media (orientation:landscape) and (max-height:560px) and (max-width:780px){
+  .tbl{grid-template-columns:22px repeat(3,40px)}.tbl small{font-size:12px}.tbl .cry{width:34px}
+  .tblwrap .bignum{font-size:17px;letter-spacing:0;gap:4px;padding:0}
 }
 @media (max-width:380px){
   .key{height:52px}
@@ -744,7 +768,19 @@ const subHints=(a,b)=>['מתחילים תמיד מהיחידות, אחר כך ע
 function wrongResults(a,b,op){const A=digits(a),B=digits(b),ans=op==='+'?a+b:a-b;
   const naive=A.reduce((s,d,i)=>s*10+(op==='+'?(d+B[i])%10:Math.abs(d-B[i])),0);
   return [...new Set([naive,...shuffle(op==='+'?[ans-10,ans-100,ans+10,ans+1]:[ans+10,ans+100,ans-10,ans-1])])].filter(x=>x!==ans&&x>0&&x<=1000)}
+/* the workbook table: the child writes every digit in its own square. copy = the two numbers are copied in too */
+const COLN=['מאות','עשרות','יחידות'];
+function tableHTML(a,b,copy){
+  const cel=(r,c)=>`<button class="cel" data-r="${r}" data-c="${c}" aria-label="${COLN[c]}, ${['המספר הראשון','המספר השני','התוצאה'][r]}"></button>`;
+  const row=(n,r)=>copy?[0,1,2].map(c=>cel(r,c)).join(''):[...String(n).padStart(3,' ')].map(x=>`<b>${x.trim()}</b>`).join('');
+  const cry=c=>`<button class="cry" data-cry="${c}" aria-label="המרה לטור ה${COLN[c]}"></button>`;
+  return `<div class="vcol tblwrap"><div class="bignum long">${a} + ${b} = <span class="tres" id="tres"></span></div>
+    <div class="colx tbl" id="tbl"><span></span>${cry(0)}${cry(1)}<span></span><span></span>${COLN.map(n=>`<small>${n}</small>`).join('')}<span></span>${row(a,0)}<span class="op">+</span>${row(b,1)}<span></span><div class="res">${[0,1,2].map(c=>cel(2,c)).join('')}</div></div>
+    <div class="vnote">יצא 10 או יותר? לחצו על הריבוע הקטן ורשמו 1</div></div>`}
 function genAdd(sub){
+  if(sub==='tabAdd'||sub==='tabCopy'){const[a,b]=carryAdd(),copy=sub==='tabCopy';
+    return{type:'table',key:'ct'+copy+a+'+'+b,a,b,copy,answer:a+b,prompt:copy?'העתיקו את התרגיל לטבלה ופתרו:':'פתרו את התרגיל בטבלה:',visual:tableHTML(a,b,copy),
+      hints:[(copy?'כותבים יחידות מתחת ליחידות, עשרות מתחת לעשרות ומאות מתחת למאות. ':'')+addHints(a,b)[0].replace('מתחילים תמיד','פותרים תמיד'),...addHints(a,b).slice(1)],explain:colExplain(a,b,'+')};}
   const big=(a,b,op,cls='')=>`<div class="bignum ${cls}">${a} ${op} ${b} = <span class="slot">?</span></div>`;
   if(sub==='colAdd'||sub==='rowAdd'){const[a,b]=carryAdd(),col=sub==='colAdd';
     return numQ({key:'c+'+a+'+'+b,prompt:col?'פתרו את התרגיל במאונך:':'פתרו את התרגיל:',visual:col?colHTML(a,b,'+'):big(a,b,'+'),answer:a+b,
@@ -1305,7 +1341,7 @@ function polyAngles(p){const n=p.length;return p.map((v,i)=>{const A=p[(i+n-1)%n
 /* ================== topics ================== */
 const TOPICS=[
  {id:'pv',name:'המבנה העשרוני',sub:'מאות, עשרות ויחידות עד 1,000',gen:genPV,subs:['digit','compose','value','expand','blocks','compare','plusminus','build','wordsAny','valueWhich','between','hundreds','money','regroup','to1000'],hard:['composeH','plusminusH','compareExp','props']},
- {id:'add',name:'חיבור וחיסור',sub:'עד 1,000 עם המרה',gen:genAdd,subs:['colAdd','colAdd','colSub','colSub','rowAdd','rowSub','tens','miss','missFirst','pick','check','digit'],hard:['zeros','zeros','chain','digitH','cmpNoCalc']},
+ {id:'add',name:'חיבור וחיסור',sub:'עד 1,000 עם המרה',gen:genAdd,subs:['tabCopy','tabCopy','tabCopy','tabAdd','tabAdd','colAdd','colSub','colSub','rowAdd','rowSub','tens','miss','missFirst','pick','check','digit'],hard:['zeros','zeros','chain','digitH','cmpNoCalc']},
  {id:'mul',name:'כפל וחילוק',sub:'עד 100 – לוח הכפל',gen:genMul,subs:['prod','prod','div','div','missing','array','tf','which','family','missingDiv','multipleOf','notMultiple'],hard:['chainMul','chainMD','chainMD','cmpExpr','ineqMul','commut']},
  {id:'ops',name:'סדר פעולות חשבון',sub:'סוגריים, כפל וחילוק, חיבור וחיסור',gen:genOps,subs:['mul','mul','mulB','par','par','left','two','first','check','cmp','pick'],hard:['long','long','where','miss','story']},
  {id:'ang',name:'זוויות',sub:'שיום, השוואה וסרטוט',gen:genAng,subs:['name','name','compare','pick','draw','draw','clock','shape','isAngle','name4','relation','extreme'],hard:['compareH','poly','extremeH']},
@@ -1502,7 +1538,7 @@ function renderQ(){
   updHintBtn();renderProgress();renderAnswer(q);
   $('visual').querySelectorAll('[data-corner]').forEach(b=>b.onclick=()=>{const sc=b.closest('.corner-scope');sc.classList.toggle('show-corner');b.classList.toggle('on');SFX.click()});
   $('visual').querySelectorAll('.cdot').forEach(c=>c.addEventListener('click',()=>{c.classList.toggle('m');SFX.click()}));
-  if(q.type==='draw')initDraw(q);if(q.type==='clock')initClock(q);
+  if(q.type==='draw')initDraw(q);if(q.type==='clock')initClock(q);if(q.type==='table')initTable(q);
   const st=$('streak');st.classList.toggle('on',G_.streak>=2);st.textContent=`${G_.streak} ברצף`;
 }
 function updHintBtn(){const q=G_.qs[G_.i],b=$('hintBtn'),left=q.hints.length-q.hintsShown;
@@ -1510,12 +1546,31 @@ function updHintBtn(){const q=G_.qs[G_.i],b=$('hintBtn'),left=q.hints.length-q.h
 $('hintBtn').onclick=()=>{const q=G_.qs[G_.i];if(q.hintsShown>=q.hints.length||q.done)return;
   const h=q.hints[q.hintsShown++];const d=document.createElement('div');d.className='hint';d.innerHTML=`<span class="hn">${q.hintsShown}.</span><span>${h}</span>`;
   $('hints').appendChild(d);SFX.hint();say(P(['הנה רמז קטן!','רמז בדרך…','בואו נחשוב יחד']),'think');updHintBtn();d.scrollIntoView({behavior:'smooth',block:'nearest'})};
+/* ---- fill-in table: q.t holds the digits by square ("row,column"), q.cur is the square being written ---- */
+const tblWant=q=>Object.fromEntries([q.a,q.b,q.answer].flatMap((n,r)=>r<2&&!q.copy?[]:[...String(n).padStart(3,' ')].map((d,c)=>[r+','+c,d.trim()])));
+function initTable(q){const w=tblWant(q);q.t={};q.cry={};
+  /* copy the numbers from left to right, then solve from the units; squares that stay empty (78 has no hundreds) are skipped */
+  q.order=['0,0','0,1','0,2','1,0','1,1','1,2','2,2','2,1','2,0'].filter(k=>w[k]);q.cur=q.order[0];
+  $('tbl').querySelectorAll('.cel').forEach(b=>b.onclick=()=>{if(q.done)return;SFX.click();q.cur=b.dataset.r+','+b.dataset.c;drawTable(q)});
+  $('tbl').querySelectorAll('.cry').forEach(b=>b.onclick=()=>{if(q.done)return;SFX.click();const c=b.dataset.cry;q.cry[c]=!q.cry[c];drawTable(q)});
+  drawTable(q)}
+function drawTable(q,bad=[]){
+  $('tbl').querySelectorAll('.cel').forEach(b=>{const k=b.dataset.r+','+b.dataset.c;b.textContent=q.t[k]||'';b.classList.toggle('cur',!q.done&&k===q.cur);b.classList.toggle('bad',bad.includes(k))});
+  $('tbl').querySelectorAll('.cry').forEach(b=>{const on=!!q.cry[b.dataset.cry];b.textContent=on?'1':'';b.classList.toggle('on',on)});
+  $('tres').textContent=[0,1,2].map(c=>q.t['2,'+c]||' ').join('')}
+/* a 0 in a square that should stay empty (078) is fine too */
+const tblBad=q=>Object.entries(tblWant(q)).filter(([k,d])=>(q.t[k]||'')!==d&&!(d===''&&q.t[k]==='0')).map(([k])=>k);
+function tableKey(q,k){const i=q.order.indexOf(q.cur);
+  if(k==='ok'){const miss=q.order.find(x=>!q.t[x]);if(miss){q.cur=miss;drawTable(q);shakeEl($('tbl').querySelector('.cur'));return}submit(q.t);return}
+  if(k==='del'){if(!q.t[q.cur]&&i>0)q.cur=q.order[i-1];delete q.t[q.cur]}
+  else{q.t[q.cur]=k;const next=q.order.slice(i+1).find(x=>!q.t[x])||q.order.find(x=>!q.t[x]);if(next)q.cur=next}
+  drawTable(q)}
 let typed='';
 const cells=(t,q)=>{const c=[...t.padStart(4,' ')].map(c=>`<i>${c.trim()}</i>`);if(q&&q.time)c.splice(2,0,'<i class="cln">:</i>');return c.join('')};
 function renderAnswer(q){
   const A=$('answerArea');typed='';A.classList.remove('over');
-  if(q.type==='num'){
-    A.innerHTML=`<div class="ansbox empty ${q.time?'time':''}" id="ansbox">${cells('',q)}</div><div class="keypad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="key" data-k="${n}">${n}</button>`).join('')}
+  if(q.type==='num'||q.type==='table'){
+    A.innerHTML=`${q.type==='table'?'':`<div class="ansbox empty ${q.time?'time':''}" id="ansbox">${cells('',q)}</div>`}<div class="keypad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="key" data-k="${n}">${n}</button>`).join('')}
      <button class="key del" data-k="del" aria-label="מחיקה">${IC.del}</button><button class="key" data-k="0">0</button><button class="key ok" data-k="ok" aria-label="בדיקה">${IC.ok}</button></div>`;
     A.querySelectorAll('.key').forEach(b=>b.onclick=()=>keyPress(b.dataset.k));
   }else if(q.type==='choice'){
@@ -1527,7 +1582,7 @@ function renderAnswer(q){
     $('drawCheck').onclick=()=>{if(!q.done)submit(q.cur)};
   }
 }
-function keyPress(k){const q=G_.qs[G_.i];if(q.done)return;SFX.click();
+function keyPress(k){const q=G_.qs[G_.i];if(q.done)return;SFX.click();if(q.type==='table')return tableKey(q,k);
   if(k==='del')typed=typed.slice(0,-1);else if(k==='ok'){if(typed!=='')submit(+typed);else shakeEl($('ansbox'));return}
   else if(typed.length<4)typed=(typed==='0'?'':typed)+k;
   const b=$('ansbox');b.innerHTML=cells(typed,q);b.classList.toggle('empty',typed==='')}
@@ -1537,11 +1592,11 @@ document.addEventListener('keydown',e=>{
   const ae=document.activeElement,onBtn=document.body.classList.contains('nav')&&ae&&ae.tagName==='BUTTON';
   if((e.key==='Enter'||e.key===' ')&&onBtn)return; /* the browser clicks the focused button */
   if(q.done&&(e.key==='Enter'||e.key===' ')){const nb=$('nextBtn');if(nb){e.preventDefault();nb.click()}return}
-  if(q.type==='num'){if(/^[0-9]$/.test(e.key)){if(ae&&ae.blur)ae.blur();document.body.classList.remove('nav');keyPress(e.key)}else if(e.key==='Backspace')keyPress('del');else if(e.key==='Enter'){e.preventDefault();keyPress('ok')}}
+  if(q.type==='num'||q.type==='table'){if(/^[0-9]$/.test(e.key)){if(ae&&ae.classList.contains('cel'))q.cur=ae.dataset.r+','+ae.dataset.c;if(ae&&ae.blur)ae.blur();document.body.classList.remove('nav');keyPress(e.key)}else if(e.key==='Backspace')keyPress('del');else if(e.key==='Enter'){e.preventDefault();keyPress('ok')}}
   else if(q.type==='choice'&&/^[1-4]$/.test(e.key)){const b=document.querySelectorAll('.choice')[+e.key-1];b&&b.click()}
 });
 function shakeEl(el){if(!el)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
-function isRight(q,v){if(q.type==='draw'){const t=v===90?'right':v<88?'acute':'obtuse';return v>=1&&t===q.target&&!(q.target==='acute'&&v>82)&&!(q.target==='obtuse'&&(v<98||v>176))}return q.ok?q.ok(v):v===q.answer}
+function isRight(q,v){if(q.type==='draw'){const t=v===90?'right':v<88?'acute':'obtuse';return v>=1&&t===q.target&&!(q.target==='acute'&&v>82)&&!(q.target==='obtuse'&&(v<98||v>176))}if(q.type==='table')return !tblBad(q).length;return q.ok?q.ok(v):v===q.answer}
 /* coins for a correct answer: [first try, later try]; challenge questions pay more */
 const PTS={reg:[10,5],hard:[30,15]};
 const ptsOf=q=>PTS[q.hard?'hard':'reg'];
@@ -1551,19 +1606,21 @@ function submit(v,btn){
     q.done=true;const pts=ptsOf(q)[q.attempts===1?0:1];G_.score+=pts;G_.correct++;if(q.attempts===1){G_.first++;G_.streak++}else G_.streak=0;
     G_.res[G_.i]=q.attempts===1?'ok':'half';
     if(btn)btn.classList.add('right');
+    if(q.type==='table'){drawTable(q);$('tbl').classList.add('good')}
     SFX.good();say(P(MSG.good),'happy');floatPlus('+'+pts+' '+COIN,btn||$('answerArea'));
     if(G_.streak>0&&G_.streak%3===0)confetti(60,.5,.3);else confetti(28,.5,.45);
     feedback(true,`${P(MSG.good)}${G_.streak>=3?` ${G_.streak} ברצף!`:''}`,'');
   }else{
-    if(btn){btn.classList.add('wrong');shakeEl(btn)}else shakeEl($('ansbox')||$('drawCheck'));
+    if(btn){btn.classList.add('wrong');shakeEl(btn)}else shakeEl($('ansbox')||$('drawCheck')||$('tbl'));
     SFX.bad();G_.streak=0;
     if(q.attempts<q.max){say(P(MSG.retry),'sad');const hb=$('hintBtn');if(!hb.disabled)hb.classList.add('glow');
       if(q.type==='num'){typed='';setTimeout(()=>{const b=$('ansbox');if(b){b.innerHTML=cells('',q);b.classList.add('empty')}},450)}
+      if(q.type==='table'){const bad=tblBad(q);q.cur=q.order.find(k=>bad.includes(k))||bad[0];drawTable(q,bad);say('כמעט! בדקו שוב את המשבצות האדומות','sad')}
       if(q.type==='draw')say('כמעט! נסובב עוד קצת ונבדוק שוב (אפשר להיעזר בפינת הדף)','sad');
     }else{
-      q.done=true;G_.res[G_.i]='bad';
+      q.done=true;G_.res[G_.i]='bad';if(q.type==='table')drawTable(q,tblBad(q));
       let ansTxt='';
-      if(q.type==='num')ansTxt=`התשובה הנכונה: <b style="font-size:24px">${q.time?T(q.at):fmt(q.answer)}</b><br>`;
+      if(q.type==='num'||q.type==='table')ansTxt=`התשובה הנכונה: <b style="font-size:24px">${q.time?T(q.at):fmt(q.answer)}</b><br>`;
       else if(q.type==='choice'){const c=q.choices.find(c=>c.value===q.answer);ansTxt=`התשובה הנכונה: <b>${c.label}</b><br>`;
         document.querySelectorAll('.choice').forEach((b,i)=>{if(q.choices[i].value===q.answer)b.classList.add('right')})}
       else if(q.type==='clock')ansTxt=`כך נראית השעה ${show12(q.answer)}:<div class="clock">${clockSVG(q.answer)}</div>`;
@@ -1645,7 +1702,7 @@ function renderStickers(){
   $('stBack').onclick=()=>{renderHome();show('home')};
 }
 let instEvt=null;
-const APP_VERSION='v3'; /* keep in sync with VERSION in sw.js */
+const APP_VERSION='v4'; /* keep in sync with VERSION in sw.js */
 function renderSettings(){const S=DATA.settings;
   $('settings').innerHTML=`<div class="topbar"><button class="xbtn" id="setBack" aria-label="חזרה לתפריט">✕</button><h2 class="ttl">הגדרות</h2></div>
    <div class="setcard"><h3>רמת השאלות בנושאים</h3><p>בכל סיבוב של נושא יש 10 שאלות.</p>
