@@ -836,10 +836,6 @@ function genMul(sub){
       choices:shuffle([...opts.keys()]).map(k=>({label:eq(k.replace('×',' × ')),value:k})),answer:a+'×'+b,
       hints:['נבדוק כל תרגיל בנפרד – מה התוצאה שלו?','אפשר לפסול מהר תרגילים שהתוצאה שלהם רחוקה מדי.','אם מתלבטים – אפשר לספור בקפיצות.'],
       explain:`${eq(a+' × '+b+' = '+c)}`});}
-  if(sub==='rem'){const d=R(2,9),k=R(2,9),r=R(1,d-1),n=d*k+r,story=Math.random()<.5;
-    return numQ({key:'mr'+n+'/'+d+story,prompt:story?`${n} ילדים מסתדרים בקבוצות של ${d}. כמה ילדים <span class="hl">נשארים בלי קבוצה</span>?`:'מהי <span class="hl">השארית</span>?',visual:`<div class="bignum">${n} : ${d} = ${story?'':k+' '}(<span class="slot">?</span>)</div>`,answer:r,
-      hints:['שארית היא מה שנשאר אחרי שמחלקים לקבוצות שוות.',`מהי הכפולה הכי גדולה של ${d} שלא עוברת את ${n}?`,`השארית תמיד קטנה מ-${d}. מחסירים את הכפולה מ-${n}.`],
-      explain:`${eq(`${d} × ${k} = ${d*k}`)}, &nbsp; ${eq(`${n} − ${d*k} = <b>${r}</b>`)}`});}
   if(sub==='chainMul'){const e=mulChain(),{val,steps}=evalSteps(e),txt=exprTxt(e);
     const has10=e.nums.includes(2)&&e.nums.includes(5);
     return numQ({key:'mc'+txt,prompt:'פתרו את התרגיל:',visual:`<div class="bignum long">${txt} = <span class="slot">?</span></div>`,answer:val,
@@ -886,7 +882,7 @@ function genMul(sub){
         :['השאלה היא: איזה מספר, כשמחלקים אותו, נותן את התוצאה?',`נהפוך לכפל: ${eq(b+' × '+a+' = ?')}.`,'בחילוק – המספר הראשון הוא תמיד הגדול ביותר.'],
       explain:v?`${eq(c+' : '+a+' = '+b)} כי ${eq(a+' × '+b+' = '+c)}`:`${eq(b+' × '+a+' = '+c)}, לכן ${eq(c+' : '+a+' = '+b)}`});}
   if(sub==='multipleOf'||sub==='notMultiple'){const not=sub==='notMultiple',k=tab(3);
-    const isM=x=>x%k===0,pick=m=>{let x;do{x=R(Math.max(2,k),k*10+5)}while(isM(x)!==m||x===k);return x};
+    const isM=x=>x%k===0,pick=m=>{let x;do{x=R(Math.max(2,k),Math.min(100,k*10+5))}while(isM(x)!==m||x===k);return x};
     const right=pick(!not),set=new Set([right]);while(set.size<4)set.add(pick(not));
     return choiceQ({key:'mo'+k+not+[...set].sort().join(','),prompt:`איזה מספר <span class="hl">${not?'אינו ':''}כפולה של ${k}</span>?`,
       choices:shuffle([...set]).map(x=>({label:String(x),value:x})),answer:right,
@@ -1126,7 +1122,7 @@ const WP=[
  ()=>{const p=per(),e=P([2,3,4]),k=R(2,9);return{t:`במתכון של ${p.n} צריך ${e} ביצים כדי לאפות עוגה אחת. כמה ביצים צריך כדי לאפות ${k} עוגות?`,ans:e*k,h:`לכל עוגה ${e} ביצים – ${k} עוגות זה ${k} קבוצות שוות.`,ex:`${k} × ${e} = ${e*k}`}},
  ()=>{const p=per();const[a,b]=carrySub();return{t:`בספרייה של ${p.n} היו ${a} ספרים. השאילו ${b} ספרים. כמה ספרים נשארו בספרייה?`,ans:a-b,h:'השאילו ספרים – הם יצאו מהספרייה, ולכן נשארו פחות.',ex:`${a} − ${b} = ${a-b}`}},
  ()=>{const p=per(),s=R(84,216)*5,d=R(3,11)*5;return{t:`${p.n} ${G(p,'יצא','יצאה')} מהבית בשעה ${T(s)} ${G(p,'והגיע','והגיעה')} לסבתא בשעה ${T(s+d)}. כמה דקות נמשכה הדרך?`,ans:d,h:'כמה זמן עבר מהיציאה עד ההגעה? אפשר לקפוץ קודם לשעה השלמה.',ex:`${T(s)} → ${T(s+d)}`}},
- ()=>{const p=per(),k=R(2,6),m=P([10,15,20]);return{t:`${p.n} ${G(p,'מתאמן','מתאמנת')} בנגינה ${m} דקות בכל יום. כמה דקות ${G(p,'הוא מתאמן','היא מתאמנת')} ב-${k} ימים?`,ans:k*m,h:'בכל יום אותו מספר דקות – אלה קבוצות שוות.',ex:`${k} × ${m} = ${k*m}`}},
+ ()=>{const p=per(),m=P([10,15,20]),k=R(2,m===20?5:6);return{t:`${p.n} ${G(p,'מתאמן','מתאמנת')} בנגינה ${m} דקות בכל יום. כמה דקות ${G(p,'הוא מתאמן','היא מתאמנת')} ב-${k} ימים?`,ans:k*m,h:'בכל יום אותו מספר דקות – אלה קבוצות שוות.',ex:`${k} × ${m} = ${k*m}`}},
 ];
 /* harder (two-step) word problems – used at the end of a round */
 const WPH=[
@@ -1301,7 +1297,7 @@ function polyAngles(p){const n=p.length;return p.map((v,i)=>{const A=p[(i+n-1)%n
 const TOPICS=[
  {id:'pv',name:'המבנה העשרוני',sub:'מאות, עשרות ויחידות עד 1,000',gen:genPV,subs:['digit','compose','value','expand','blocks','compare','plusminus','build','wordsAny','valueWhich','between','hundreds','money','regroup','to1000'],hard:['composeH','plusminusH','compareExp','props']},
  {id:'add',name:'חיבור וחיסור',sub:'עד 1,000 עם המרה',gen:genAdd,subs:['colAdd','colAdd','colSub','colSub','rowAdd','rowSub','tens','miss','missFirst','pick','check','digit'],hard:['zeros','zeros','chain','digitH','cmpNoCalc']},
- {id:'mul',name:'כפל וחילוק',sub:'עד 100 – לוח הכפל',gen:genMul,subs:['prod','prod','div','div','missing','array','tf','which','family','missingDiv','multipleOf','notMultiple'],hard:['rem','rem','chainMul','chainMD','chainMD','cmpExpr','ineqMul','commut']},
+ {id:'mul',name:'כפל וחילוק',sub:'עד 100 – לוח הכפל',gen:genMul,subs:['prod','prod','div','div','missing','array','tf','which','family','missingDiv','multipleOf','notMultiple'],hard:['chainMul','chainMD','chainMD','cmpExpr','ineqMul','commut']},
  {id:'ops',name:'סדר פעולות חשבון',sub:'סוגריים, כפל וחילוק, חיבור וחיסור',gen:genOps,subs:['mul','mul','mulB','par','par','left','two','first','check','cmp','pick'],hard:['long','long','where','miss','story']},
  {id:'ang',name:'זוויות',sub:'שיום, השוואה וסרטוט',gen:genAng,subs:['name','name','compare','pick','draw','draw','clock','shape','isAngle','name4','relation','extreme'],hard:['compareH','poly','extremeH']},
  {id:'time',name:'מדידת זמן',sub:'שעון מחוגים, שעון דיגיטלי וחישובי זמן',gen:genTime,subs:['read','read','which','words','toWords','set','set','h24','units','dur','dur','end','end'],hard:['readH','durH','start','two']},
@@ -1637,7 +1633,7 @@ function renderStickers(){
   $('stBack').onclick=()=>{renderHome();show('home')};
 }
 let instEvt=null;
-const APP_VERSION='v1'; /* keep in sync with VERSION in sw.js */
+const APP_VERSION='v2'; /* keep in sync with VERSION in sw.js */
 function renderSettings(){const S=DATA.settings;
   $('settings').innerHTML=`<div class="topbar"><button class="xbtn" id="setBack" aria-label="חזרה לתפריט">✕</button><h2 class="ttl">הגדרות</h2></div>
    <div class="setcard"><h3>רמת השאלות בנושאים</h3><p>בכל סיבוב של נושא יש 10 שאלות.</p>
