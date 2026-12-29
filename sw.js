@@ -1,7 +1,9 @@
 // Bump VERSION when deploying changes so clients refresh the cache.
 // Also update APP_VERSION in index.html (shown on the settings screen).
-const VERSION = 'v29';
-const CACHE = 'owl-math-' + VERSION;
+const VERSION = 'v1';
+// gimel-h1-math is served from the same origin, so only ever delete caches with our own prefix.
+const PREFIX = 'gimel-math-t2-';
+const CACHE = PREFIX + VERSION;
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'favicon-robot.svg',
   'icons/robot-192.png', 'icons/robot-512.png', 'icons/robot-apple-touch.png',
   'fonts/suez-one-hebrew-400-normal.woff2',
@@ -18,7 +20,7 @@ self.addEventListener('install', e => {
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    .then(ks => Promise.all(ks.filter(k => k.startsWith(PREFIX) && k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {

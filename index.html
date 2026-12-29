@@ -9,9 +9,9 @@
 <meta name="theme-color" content="#ffcb2e">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="רובוטי">
+<meta name="apple-mobile-web-app-title" content="רובוטי 2">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>פרופסור רובוטי – הכנה למבחן כיתה ג׳</title>
+<title>פרופסור רובוטי 2 – הכנה למבחן כיתה ג׳</title>
 <style>
 @font-face{font-family:'Suez One';src:url(fonts/suez-one-hebrew-400-normal.woff2) format('woff2');font-display:swap;unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
 /* Hebrew only: Suez One has old-style digits (0 reads as o), so numbers always come from Assistant */
@@ -424,7 +424,7 @@ const TIC={
   word:tic('<path d="M8 5h32v38H8z" fill="#fff"/><path d="M34 13H20M34 21H14M34 29H24"/><path d="M13 27h8v9h-8z" fill="#ffcb2e"/>'),
   ang:tic('<path d="M22 38A14 14 0 0 0 17.5 27.7L8 38z" fill="#a9c5f5"/><path d="M34 9L8 38h34"/>'),
   mix:'<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5h28v38H10z"/><path d="M32 14H22M32 24H22M32 34H22"/><path d="M14.5 14l1.5 1.5 2.5-3M14.5 24l1.5 1.5 2.5-3" stroke="#ffcb2e"/></svg>'};
-const STORE_KEY='mathQuest3_v1';
+const STORE_KEY='gimelMathT2_v1'; /* gimel-h1-math shares this origin and uses mathQuest3_v1: never reuse its key */
 function loadData(){try{return JSON.parse(localStorage.getItem(STORE_KEY)||'{}')}catch(e){return{}}}
 let DATA=Object.assign({best:{},coins:0,stickers:[],tables:[1,2,3,4,5,6,7,8,9,10],sound:true,music:false,recent:{},owned:[],outfit:{}},loadData());
 DATA.settings=Object.assign({level:'classic',mixN:14,mixHard:0},DATA.settings);
@@ -1348,15 +1348,14 @@ const MSG={good:['מעולה!','בול!','כל הכבוד!','וואו, איזה 
 const STICKERS=['🦄','🐙','🦖','🚀','🍩','🐼','🌈','🦊','🐳','🍉','🎸','🐝','🦋','🐸','🍕','⚽','🎨','🐧','🦁','🍦','🌵','🐢','🎈','🦉','🐬','🍓','🌻','🐨','🛸','🧁'];
 
 /* ================== home ================== */
-function daysLeft(){const t=new Date(2026,10,25),n=new Date();n.setHours(0,0,0,0);return Math.round((t-n)/864e5)}
 function starsHTML(n,max=3){let s='';for(let i=0;i<max;i++)s+=`<span class="${i<n?'':'star-off'}">${STAR}</span>`;return s}
 function renderHome(){
-  const total=Object.values(DATA.best).reduce((a,b)=>a+b,0),d=daysLeft();
+  const total=Object.values(DATA.best).reduce((a,b)=>a+b,0);
   $('home').innerHTML=`
    <header class="cover"><div class="bot-wrap" id="homeBot">${botSVG()}</div>
-    <div class="label"><h1>פרופסור רובוטי</h1><p>מתאמנים למבחן של כיתה ג׳</p>
+    <div class="label"><h1>פרופסור רובוטי 2</h1><p>מתאמנים למבחן של כיתה ג׳</p>
      <dl><div><dt>כוכבים</dt><dd>${total} מתוך ${(TOPICS.length+1)*3}</dd></div><div><dt>מטבעות</dt><dd>${DATA.coins}</dd></div><div><dt>מדבקות</dt><dd>${DATA.stickers.length} מתוך ${STICKERS.length}</dd></div></dl></div></header>
-   <div class="bubble-home">${d>0?`נשארו עוד <b>${d} ימים</b> למבחן. `:''}בחרו נושא. בכל סיבוב יש 10 שאלות חדשות, ואם נתקעים לוחצים על ״עזרה״.</div>
+   <div class="bubble-home">בחרו נושא. בכל סיבוב יש 10 שאלות חדשות, ואם נתקעים לוחצים על ״עזרה״.</div>
    <div class="topics">${TOPICS.map(t=>`<button class="tcard" data-topic="${t.id}">
      <span class="ic">${TIC[t.id]}</span><span class="tx"><span class="nm">${t.name}</span><span class="sb">${t.sub}</span></span><span class="st">${starsHTML(DATA.best[t.id]||0)}</span></button>`).join('')}
    <button class="tcard exam" data-topic="mix"><span class="ic">${TIC.mix}</span><span class="tx"><span class="nm">אתגר מסכם</span><span class="sb">שאלות מכל הנושאים</span></span><span class="st">${starsHTML(DATA.best.mix||0)}</span></button></div>
@@ -1542,7 +1541,7 @@ function renderStickers(){
   $('stBack').onclick=()=>{renderHome();show('home')};
 }
 let instEvt=null;
-const APP_VERSION='v29'; /* keep in sync with VERSION in sw.js */
+const APP_VERSION='v1'; /* keep in sync with VERSION in sw.js */
 function renderSettings(){const S=DATA.settings;
   $('settings').innerHTML=`<div class="topbar"><button class="xbtn" id="setBack" aria-label="חזרה לתפריט">✕</button><h2 class="ttl">הגדרות</h2></div>
    <div class="setcard"><h3>רמת השאלות בנושאים</h3><p>בכל סיבוב של נושא יש 10 שאלות.</p>
