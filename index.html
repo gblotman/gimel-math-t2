@@ -190,6 +190,7 @@ button{font-family:inherit;touch-action:manipulation;cursor:pointer;color:inheri
 .installrow .btn{flex:none;padding:8px 14px;font-size:16px}
 .appver{text-align:center;font-size:14px;color:var(--ink2);margin:10px 0 2px}
 .clock svg{width:min(210px,58vw);height:auto}
+.setclock svg,.drawbox svg{user-select:none;-webkit-user-select:none}
 .setclock svg{width:min(270px,74vw);touch-action:none;cursor:grab}
 .setbtns{display:flex;gap:10px}
 .clocks3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:560px}
@@ -365,6 +366,14 @@ button{font-family:inherit;touch-action:manipulation;cursor:pointer;color:inheri
   #game .answer{grid-column:2;grid-row:3;margin-top:0}
   #game .feedback{grid-column:2;grid-row:4}
   #game .choices.c3{grid-template-columns:1fr}
+}
+/* big screens: --z (set in fitScreen) enlarges the whole notebook, so it fills a full-screen desktop window */
+@media (min-width:900px) and (min-height:561px){
+  body{display:flex;flex-direction:column;background-size:calc(var(--sq)*var(--z,1)) calc(var(--sq)*var(--z,1))}
+  .app{width:100%}
+  .app,.padbar,.audioctl,.mbox{zoom:var(--z,1)}
+  .mbox{max-height:calc(90vh/var(--z,1))}
+  .audioctl{margin-top:auto}
 }
 @media (orientation:landscape) and (max-height:560px){
   .progress{margin-bottom:10px}.progress i{height:18px;font-size:13px}
@@ -1425,7 +1434,7 @@ ${w('shirt')}
 <path d="M51 66 H69 Q69 74 60 74 Q51 74 51 66 Z" fill="#fff" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M57 66 V73.5 M63 66 V73.5" stroke="${INK}" stroke-width="1.5"/>
 ${w('glasses')}
 ${w('shoes')}${w('acc')}
-${w('hat')||`<path d="M41 17 V28 Q60 35 79 28 V17 Z" fill="${INK}"/><path d="M28 14 L60 2 L92 14 L60 26 Z" fill="#2d3d78" ${OL}/><path d="M60 14 L88 17 V28" stroke="#ffcb2e" stroke-width="3" fill="none" stroke-linejoin="round"/><circle cx="88" cy="30" r="3.5" fill="#ffcb2e" stroke="${INK}" stroke-width="1.5"/>`}</g></svg>`};
+${w('hat')||`<path d="M41 17 V28 Q60 35 79 28 V17 Z" fill="${INK}"/><path d="M28 14 L60 2 L92 14 L60 26 Z" fill="#2d3d78" ${OL}/><path d="M60 14 L88 17 V28" stroke="#ff9d1f" stroke-width="3" fill="none" stroke-linejoin="round"/><circle cx="88" cy="30" r="3.5" fill="#ff9d1f" stroke="${INK}" stroke-width="1.5"/>`}</g></svg>`};
 function botMood(el,m){const o=el.querySelector('.bot');if(!o)return;o.classList.remove('happy','sad','think');void o.offsetWidth;if(m)o.classList.add(m)}
 const MSG={good:['מעולה!','בול!','כל הכבוד!','וואו, איזה מוח!','פצצה!','מדהים!','נהדר!','אלופים!','יש!'],
   retry:['כמעט! ננסה שוב?','לא נורא – עוד ניסיון אחד!','אולי רמז יעזור? אפשר לנסות שוב.'],
@@ -1460,6 +1469,9 @@ function renderHome(){
     const now=Date.now();taps=taps.filter(t=>now-t<900).concat(now);
     if(taps.length>=3){taps=[];playSplash()}};
 }
+/* the layout is drawn for about 1120x815; on anything bigger, enlarge it to fit */
+function fitScreen(){const z=Math.max(1,Math.min(innerWidth/1120,innerHeight/815,3));document.documentElement.style.setProperty('--z',z.toFixed(3))}
+addEventListener('resize',fitScreen);fitScreen();
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));scrollTo({top:0,behavior:'smooth'})}
 
 /* ================== game ================== */
@@ -1633,7 +1645,7 @@ function renderStickers(){
   $('stBack').onclick=()=>{renderHome();show('home')};
 }
 let instEvt=null;
-const APP_VERSION='v2'; /* keep in sync with VERSION in sw.js */
+const APP_VERSION='v3'; /* keep in sync with VERSION in sw.js */
 function renderSettings(){const S=DATA.settings;
   $('settings').innerHTML=`<div class="topbar"><button class="xbtn" id="setBack" aria-label="חזרה לתפריט">✕</button><h2 class="ttl">הגדרות</h2></div>
    <div class="setcard"><h3>רמת השאלות בנושאים</h3><p>בכל סיבוב של נושא יש 10 שאלות.</p>
