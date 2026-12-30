@@ -1604,7 +1604,7 @@ function renderHome(){
   const total=Object.values(DATA.best).reduce((a,b)=>a+b,0);
   $('home').innerHTML=`
    <header class="cover"><div class="bot-wrap" id="homeBot">${botSVG()}</div>
-    <div class="label"><h1>פרופסור רובוטי 2</h1><p>מתאמנים למבחן של כיתה ג׳</p>
+    <div class="label"><h1>פרופסור רובוטי</h1><p>כיתה ג׳ מבחן מספר 2</p>
      <dl><div><dt>כוכבים</dt><dd>${total} מתוך ${(TOPICS.length+1)*3}</dd></div><div><dt>מטבעות</dt><dd>${DATA.coins}</dd></div><div><dt>מדבקות</dt><dd>${DATA.stickers.length} מתוך ${STICKERS.length}</dd></div></dl></div></header>
    <div class="bubble-home">בחרו נושא. בכל סיבוב יש 10 שאלות חדשות, ואם נתקעים לוחצים על ״עזרה״.</div>
    <div class="topics">${TOPICS.map(t=>`<button class="tcard" data-topic="${t.id}">
@@ -1823,7 +1823,7 @@ function renderStickers(){
   $('stBack').onclick=()=>{renderHome();show('home')};
 }
 let instEvt=null;
-const APP_VERSION='v5'; /* keep in sync with VERSION in sw.js */
+const APP_VERSION='v6'; /* keep in sync with VERSION in sw.js */
 function renderSettings(){const S=DATA.settings;
   $('settings').innerHTML=`<div class="topbar"><button class="xbtn" id="setBack" aria-label="חזרה לתפריט">✕</button><h2 class="ttl">הגדרות</h2></div>
    <div class="setcard"><h3>רמת השאלות בנושאים</h3><p>בכל סיבוב של נושא יש 10 שאלות.</p>
