@@ -1,6 +1,6 @@
 // Bump VERSION when deploying changes so clients refresh the cache.
 // Also update APP_VERSION in index.html (shown on the settings screen).
-const VERSION = 'v6';
+const VERSION = 'v7';
 // gimel-h1-math is served from the same origin, so only ever delete caches with our own prefix.
 const PREFIX = 'gimel-math-t2-';
 const CACHE = PREFIX + VERSION;
@@ -11,7 +11,8 @@ const CORE = ['./', 'index.html', 'manifest.webmanifest', 'favicon-robot2.svg',
   'fonts/assistant-hebrew-wght-normal.woff2', 'fonts/assistant-latin-wght-normal.woff2'];
 
 const MUSIC = [1, 2, 3, 4, 5, 6, 7].map(n => 'music/song' + n + '.mp3');
-const VIDEO = ['video/robot-battle-poster.jpg', 'video/robot-battle.mp4'];
+const VIDEO = ['video/robot-battle-poster.jpg', 'video/robot-battle.mp4', 'video/professor-roboti-poster.jpg'];
+// video/professor-roboti.mp4 (17 MB) is left out on purpose: it is streamed only when someone plays it.
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c =>
