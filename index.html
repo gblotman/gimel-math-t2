@@ -52,6 +52,7 @@ button{font-family:inherit;touch-action:manipulation;cursor:pointer;color:inheri
 #splash.out{opacity:0;pointer-events:none}
 #splash video{width:100%;height:100%;object-fit:cover}
 @media (min-aspect-ratio:1/1){#splash video{object-fit:contain}}
+#splash.whole video{object-fit:contain}/* never cropped, also on an upright phone */
 .splash-skip{position:absolute;top:max(14px,env(safe-area-inset-top));left:14px;border:none;border-radius:6px;background:rgba(0,0,0,.6);color:#fff;font-weight:700;font-size:16px;padding:10px 14px}
 .screen{display:none}
 .screen.active{display:block}
@@ -107,6 +108,7 @@ button{font-family:inherit;touch-action:manipulation;cursor:pointer;color:inheri
 .tcard.exam:active,.tcard.exam:hover{background:#26366f}
 .homenav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:20px}
 .homenav button{background:var(--paper);border:2px solid var(--ink);border-radius:8px;padding:12px 2px 9px;font-size:16px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:5px}
+.homenav.five{grid-template-columns:repeat(5,1fr)}.homenav .film{background:var(--cover)}
 .homenav .ico{width:28px;height:28px}
 .homenav button:active{background:var(--note)}
 .row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
@@ -188,7 +190,7 @@ button{font-family:inherit;touch-action:manipulation;cursor:pointer;color:inheri
 .shape .corner{stroke-width:2.5}
 .installrow{display:flex;align-items:center;gap:12px;margin:18px 0 0;font-size:16px;color:var(--ink2)}
 .installrow .btn{flex:none;padding:8px 14px;font-size:16px}
-.appver{text-align:center;font-size:14px;color:var(--ink2);margin:10px 0 2px}
+.appver{user-select:none;-webkit-user-select:none;touch-action:manipulation;text-align:center;font-size:14px;color:var(--ink2);margin:10px 0 2px}
 .clock svg{width:min(210px,58vw);height:auto}
 .setclock svg,.drawbox svg{user-select:none;-webkit-user-select:none}
 .setclock svg{width:min(270px,74vw);touch-action:none;cursor:grab}
@@ -508,6 +510,7 @@ const digits=n=>[Math.floor(n/100)%10,Math.floor(n/10)%10,n%10];
 const COIN='<svg class="coin-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#f2cc4a" stroke="#c9a227" stroke-width="2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#c9a227" stroke-width="1.6"/><path d="M8.5 8.5 Q12 6.5 15 8" stroke="#fff6c2" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
 const ico=d=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const IC={
+  film:ico('<path d="M3 5h18v14H3z"/><path d="M10 9l5 3-5 3z"/>'),
   shop:ico('<path d="M4 9.5V20h16V9.5M3 9l2-5h14l2 5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM10 20v-6h4v6"/>'),
   hanger:ico('<path d="M9.5 6.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8L2.8 17c-.9.7-.5 2 .7 2h17c1.2 0 1.6-1.3.7-2L12 10.5"/>'),
   album:ico('<path d="M5 3h14v18H5zM8.5 3v18"/><path d="M14 8.2l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z" stroke-width="1.4"/>'),
@@ -1600,6 +1603,14 @@ const STICKERS=['🦄','🐙','🦖','🚀','🍩','🐼','🌈','🦊','🐳','
 
 /* ================== home ================== */
 function starsHTML(n,max=3){let s='';for(let i=0;i<max;i++)s+=`<span class="${i<n?'':'star-off'}">${STAR}</span>`;return s}
+/* the prize: 3 stars in all the topics. The message shows once; after that the film stays in the menu */
+const allStars=()=>TOPICS.every(t=>DATA.best[t.id]===3);
+function offerReward(){if(DATA.film||!allStars())return;DATA.film=true;save();
+  openModal(`<h3>כל הכבוד!</h3><p>הגעת לשלושה כוכבים בכל הנושאים! מגיע לך סרטון מיוחד.</p>
+  <div class="row"><button class="btn primary" id="filmYes">לנגן את הסרטון</button><button class="btn" id="mNo">אחר כך</button></div>
+  <p style="font-size:15px;color:var(--ink2)">אפשר לראות אותו שוב מתי שרוצים, בכפתור ״סרטון״ בתפריט.</p>`);
+  confetti(160,.5,.25);
+  $('filmYes').onclick=()=>{closeModal();playReward()};$('mNo').onclick=closeModal}
 function renderHome(){
   const total=Object.values(DATA.best).reduce((a,b)=>a+b,0);
   $('home').innerHTML=`
@@ -1610,10 +1621,11 @@ function renderHome(){
    <div class="topics">${TOPICS.map(t=>`<button class="tcard" data-topic="${t.id}">
      <span class="ic">${TIC[t.id]}</span><span class="tx"><span class="nm">${t.name}</span><span class="sb">${t.sub}</span></span><span class="st">${starsHTML(DATA.best[t.id]||0)}</span></button>`).join('')}
    <button class="tcard exam" data-topic="mix"><span class="ic">${TIC.mix}</span><span class="tx"><span class="nm">אתגר מסכם</span><span class="sb">שאלות מכל הנושאים</span></span><span class="st">${starsHTML(DATA.best.mix||0)}</span></button></div>
-   <nav class="homenav"><button id="goStore">${IC.shop}חנות</button><button id="goWardrobe">${IC.hanger}ארון</button><button id="goStickers">${IC.album}מדבקות</button><button id="goSettings">${IC.gear}הגדרות</button></nav>
+   <nav class="homenav ${allStars()?'five':''}">${allStars()?`<button class="film" id="goFilm">${IC.film}סרטון</button>`:''}<button id="goStore">${IC.shop}חנות</button><button id="goWardrobe">${IC.hanger}ארון</button><button id="goStickers">${IC.album}מדבקות</button><button id="goSettings">${IC.gear}הגדרות</button></nav>
    ${instEvt?`<div class="installrow"><button class="btn" id="goInstall" aria-label="התקנת האפליקציה">התקנה</button><span>ניתן לשחק גם בדפדפן</span></div>`:''}
    <p class="disclaimer">התרגילים במשחק זה עלולים להיות קשים מדי, קלים מדי, או מחוץ לחומר, וייתכן שיש בו גם באגים, אז מומלץ ללמוד את הנושאים מהחומר של הכתה ולהשתמש במשחק ככלי עזר לתרגול.</p>`;
   $('home').querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>{SFX.click();startRound(b.dataset.topic)});
+  if($('goFilm'))$('goFilm').onclick=()=>{SFX.click();playReward()};
   $('goStickers').onclick=()=>{SFX.click();renderStickers();show('stickers')};
   $('goSettings').onclick=()=>{SFX.click();renderSettings();show('settings')};
   if($('goInstall'))$('goInstall').onclick=async()=>{SFX.click();const e=instEvt;if(!e)return;instEvt=null;e.prompt();try{await e.userChoice}catch(_){}renderHome()};
@@ -1623,6 +1635,7 @@ function renderHome(){
   $('homeBot').onclick=()=>{botMood($('homeBot'),'happy');SFX.good();
     const now=Date.now();taps=taps.filter(t=>now-t<900).concat(now);
     if(taps.length>=3){taps=[];playSplash()}};
+  offerReward();
 }
 /* the layout is drawn for about 1120x815; on anything bigger, enlarge it to fit */
 function fitScreen(){const z=Math.max(1,Math.min(innerWidth/1120,innerHeight/815,3));document.documentElement.style.setProperty('--z',z.toFixed(3))}
@@ -1813,6 +1826,7 @@ function endRound(){
     <div class="row"><button class="btn primary" id="again">עוד סיבוב (שאלות חדשות)</button><button class="btn" id="toMenu">לתפריט</button></div></div>`;
   $('again').onclick=()=>{SFX.click();startRound(G_.tid)};$('toMenu').onclick=()=>{SFX.click();renderHome();show('home')};
   show('end');setTimeout(()=>{botMood($('endBot'),stars>=2?'happy':'');if(stars>=2){SFX.win();confetti(160,.5,.25)}},300);
+  setTimeout(()=>{if($('end').classList.contains('active'))offerReward()},1500);
 }
 
 /* ================== stickers & settings ================== */
@@ -1823,7 +1837,7 @@ function renderStickers(){
   $('stBack').onclick=()=>{renderHome();show('home')};
 }
 let instEvt=null;
-const APP_VERSION='v6'; /* keep in sync with VERSION in sw.js */
+const APP_VERSION='v7'; /* keep in sync with VERSION in sw.js */
 function renderSettings(){const S=DATA.settings;
   $('settings').innerHTML=`<div class="topbar"><button class="xbtn" id="setBack" aria-label="חזרה לתפריט">✕</button><h2 class="ttl">הגדרות</h2></div>
    <div class="setcard"><h3>רמת השאלות בנושאים</h3><p>בכל סיבוב של נושא יש 10 שאלות.</p>
@@ -1832,6 +1846,8 @@ function renderSettings(){const S=DATA.settings;
    <div class="setcard" id="mixCard"></div>
    <div class="setcard resetcard"><button class="btn danger" id="resetGame">איפוס משחק</button></div>
    <div class="appver">גרסה ${APP_VERSION}</div>`;
+  let taps=[];/* easter egg: five quick taps on the version play the prize film */
+  $('settings').querySelector('.appver').onclick=()=>{const now=Date.now();taps=taps.filter(t=>now-t<3000).concat(now);if(taps.length>=5){taps=[];playReward()}};
   $('setBack').onclick=()=>{SFX.click();renderHome();show('home')};
   $('settings').querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{S.level=b.dataset.level;save();SFX.click();renderSettings()});
   $('resetGame').onclick=()=>{SFX.click();resetStep(0)};
@@ -1929,9 +1945,11 @@ $('prevBtn').onclick=()=>{SFX.click();skipSong(-1)};
 $('songNext').onclick=()=>{SFX.click();skipSong(1)};
 syncAudioBtns();
 /* easter egg video: loaded only when needed; music pauses while it plays, and it is silent when sound is off */
-function playSplash(){const sp=$('splash'),v=$('splashVid');if(!sp.hidden)return;
+const playSplash=()=>playFilm('robot-battle');
+const playReward=()=>playFilm('professor-roboti',true);
+function playFilm(name,whole){const sp=$('splash'),v=$('splashVid');if(!sp.hidden)return;
   const wasMusic=DATA.music&&!bgm.paused;if(wasMusic)bgm.pause();
-  v.src='video/robot-battle.mp4';v.muted=!DATA.sound;sp.classList.remove('out');sp.hidden=false;
+  v.poster=`video/${name}-poster.jpg`;v.src=`video/${name}.mp4`;sp.classList.toggle('whole',!!whole);v.muted=!DATA.sound;sp.classList.remove('out');sp.hidden=false;
   let done=false;const end=()=>{if(done)return;done=true;sp.classList.add('out');
     setTimeout(()=>{sp.hidden=true;v.pause();v.removeAttribute('src');v.load()},550);if(wasMusic)bgm.play().catch(()=>{})};
   v.onended=end;v.onerror=end;$('splashSkip').onclick=end;
