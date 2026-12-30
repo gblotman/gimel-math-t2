@@ -204,6 +204,29 @@ button{font-family:inherit;touch-action:manipulation;cursor:pointer;color:inheri
 .colx .op{display:grid;place-items:center;font:800 32px/1 var(--num);transform:translateY(-24px)}
 .colx .res{grid-column:2/-1;display:grid;grid-template-columns:subgrid;border-top:3px solid var(--ink)}
 .colx b.q{background:var(--note);outline:2px dashed var(--ink);outline-offset:-4px}
+/* number boards: whole numbers in each square (addition / multiplication boards, conversion tables) */
+.tbl.brd{display:grid;grid-template-columns:var(--cols);direction:ltr}
+.tbl.brd .cel,.tbl.brd b{font-size:25px}
+.tbl.brd b{height:48px;display:grid;place-items:center;font-family:var(--num);font-weight:800;line-height:1;background:var(--paper);border:1px solid var(--rule)}
+.tbl.brd b.h,.tbl.brd .cel.h{background:var(--bluel)}
+.tbl.brd b.op1{background:var(--cover)}
+.tbl.brd .cel.h.cur{background:var(--note)}
+.tbl.brd .cel.bad{background:var(--redl)}
+.tbl.brd small{font-size:15px;font-weight:700;text-align:center}
+.brd .lb{direction:rtl;align-self:center;font-size:15px;font-weight:600;line-height:1.2;padding-inline-start:0;padding-left:10px;text-align:right}
+.brd.good .cel{background:var(--greenl);color:var(--green)}
+/* number cards, tennis balls packed in tubes and boxes */
+.ncards{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;max-width:380px;direction:ltr}
+.nc{display:grid;place-items:center;width:46px;height:34px;border:2px solid;border-radius:4px;font:800 17px/1 var(--num)}
+.nc.c100{background:#ffd9c7;border-color:#b5532a}.nc.c10{background:#d3ecd9;border-color:#1f7f55}.nc.c1{background:#dcd5f5;border-color:#5a45a8}
+.packs{display:flex;flex-wrap:wrap;gap:12px 16px;justify-content:center;align-items:flex-end;direction:ltr;max-width:400px}
+.packs div{display:flex;flex-wrap:wrap;gap:5px;align-items:flex-end;justify-content:center}
+.packs .bx{display:grid;place-items:center;width:62px;height:62px;background:#d9a066;border:2px solid #7a4a1c;border-top-width:9px;border-radius:3px;font:800 19px/1 var(--num);color:#4a2c0e}
+.packs .tb{width:19px;height:84px;border:2px solid var(--ink);border-radius:5px;font:800 11px/14px var(--num);text-align:center;background:radial-gradient(circle at 50% 50%,#c5dc3c 0 2.8px,transparent 3.4px) 0 14px/100% 6.6px repeat-y #fff}
+.packs .bl{width:17px;height:17px;border-radius:50%;background:#c5dc3c;border:2px solid #75851a}
+.packs .bls{max-width:110px}
+.nline{width:min(400px,100%);height:auto}
+.mobile{width:min(380px,100%);height:auto}
 /* the workbook table the child fills in, square by square */
 .tbl small{background:var(--ink);color:#fff;padding:5px 0;border-inline-start:1px solid #fff}
 .tbl .cel{height:48px;padding:0;border:1px solid var(--rule);border-radius:0;background:var(--paper);font:800 34px/1 var(--num);display:grid;place-items:center}
@@ -430,6 +453,11 @@ button{font-family:inherit;touch-action:manipulation;cursor:pointer;color:inheri
   .cover .bot-wrap{width:88px;height:96px}
   .tcard .tx{padding:8px 10px}
 }
+/* number boards and packed balls on phones */
+@media (max-width:699px),(max-height:560px){
+  .tbl.brd b,.tbl.brd .cel{height:36px;font-size:23px}.tblwrap:has(.brd){flex-direction:column;align-items:center;gap:4px}
+  .packs{gap:7px 12px}.packs div{gap:3px}.packs .bx{width:44px;height:44px;border-top-width:6px;font-size:15px}.packs .tb{width:17px;height:62px;font-size:10px;line-height:12px;background-position:0 12px;background-size:100% 4.8px;background-image:radial-gradient(circle at 50% 50%,#c5dc3c 0 1.9px,transparent 2.5px)}.packs .bl{width:15px;height:15px}.packs .bls{max-width:170px}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
 </style>
 </head>
@@ -518,7 +546,39 @@ function choiceQ(o){return Object.assign({type:'choice'},o)}
 
 /* ---------- 1. place value ---------- */
 const PLACES=[{n:'מאות',s:'מאה אחת',v:100},{n:'עשרות',s:'עשרת אחת',v:10},{n:'יחידות',s:'יחידה אחת',v:1}];
+/* number cards and packed tennis balls, from [hundreds, tens, units] */
+const cardsHTML=(c,mix)=>{const l=[100,10,1].flatMap((v,i)=>Array(c[i]).fill(v));return `<div class="ncards">${(mix?shuffle(l):l).map(v=>`<span class="nc c${v}">${v}</span>`).join('')}</div>`};
+const packsHTML=([h,t,u])=>`<div class="packs">${h?`<div>${'<i class="bx" style="font-style:normal">100</i>'.repeat(h)}</div>`:''}${t?`<div>${'<i class="tb" style="font-style:normal">10</i>'.repeat(t)}</div>`:''}${u?`<div class="bls">${'<i class="bl"></i>'.repeat(u)}</div>`:''}</div>`;
+/* a board: rows of squares. {h}=heading, {l}=row label, {g}=number that is given, {v}=number to fill in, hd=in the heading colour */
+function boardHTML(m,cols,solved){
+  return `<div class="tbl brd"${solved?'':' id="tbl"'} style="--cols:${cols}">${m.map((row,r)=>row.map((x,c)=>x.op?`<b class="op1">${x.op}</b>`:x.h!==undefined?`<small>${x.h}</small>`:x.l!==undefined?`<span class="lb">${x.l}</span>`:
+    x.v!==undefined&&!solved?`<button class="cel ${x.hd?'h':''}" data-r="${r}" data-c="${c}" aria-label="שורה ${r+1}, טור ${c+1}"></button>`:`<b class="${x.hd?'h':''}">${x.v!==undefined?x.v:x.g}</b>`).join('')).join('')}</div>`}
+/* ord = the order the squares are filled in; the other fields are those of a normal question */
+function boardQ(o){const want={};o.m.forEach((row,r)=>row.forEach((x,c)=>{if(x.v!==undefined)want[r+','+c]=String(x.v)}));
+  return Object.assign({type:'table',board:true,want,ansTxt:o.answer===undefined?`כך נראה הלוח המלא:${boardHTML(o.m,o.cols,true)}`:undefined,
+    visual:`<div class="vcol tblwrap">${o.top||''}${boardHTML(o.m,o.cols)}<div class="vnote">✓ עובר למשבצת הבאה, ובסוף בודק</div></div>`},o)}
+const PVH=[{h:'מאות'},{h:'עשרות'},{h:'יחידות'},{l:''}],PVC='repeat(3,56px) 96px';
 function genPV(sub){
+  if(sub==='packs'){const h=R(0,3),t=Math.random()<.6?R(10,14):R(2,9),u=R(1,9),ans=h*100+t*10+u;
+    return numQ({key:'ppk'+[h,t,u],prompt:'בכל קופסה 10 כדורים, ובכל ארגז 10 קופסאות. <span class="hl">כמה כדורים</span> יש כאן?',visual:packsHTML([h,t,u]),answer:ans,
+      hints:['סופרים כל סוג בנפרד: כמה ארגזים? כמה קופסאות? כמה כדורים בודדים?','כל קופסה היא עשרת אחת, וכל ארגז הוא מאה אחת.',t>9?'יש כאן 10 קופסאות או יותר! 10 קופסאות ממלאות ארגז שלם, שהוא 100 כדורים.':'מחברים מאות, עשרות ויחידות.'],
+      explain:eq([h*100,t*10,u].filter(Boolean).join(' + ')+' = <b>'+ans+'</b>')});}
+  if(sub==='cards'){const h=R(1,3),t=R(1,4),u=R(1,5),n=h*100+t*10+u,yes=Math.random()<.5;
+    const c=yes?P([[h-1,t+10,u],[h,t-1,u+10],[h,t,u]]):P([[h-1,t+9,u],[h,t,u+10],[h,t-1,u+9],...(t!==u?[[h,u,t]]:[]),[h-1,t+11,u]]),v=c[0]*100+c[1]*10+c[2];
+    return choiceQ({key:'pcd'+n+c,prompt:`האם הכרטיסים מתאימים למספר <span class="hl">${n}</span>?`,visual:cardsHTML(c,true),choices:[{label:'כן, מתאימים',value:'y'},{label:'לא מתאימים',value:'n'}],answer:v===n?'y':'n',
+      hints:['סופרים כמה כרטיסים יש מכל סוג: 100, 10 ו-1.','אפשר להמיר: 10 כרטיסים של 1 שווים כרטיס אחד של 10, ו-10 כרטיסים של 10 שווים כרטיס אחד של 100.',`מחשבים כמה שווים כל הכרטיסים ביחד, ומשווים ל-${n}.`],
+      explain:`${eq([c[0]*100,c[1]*10,c[2]].filter(Boolean).join(' + ')+' = <b>'+v+'</b>')}. ${v===n?'הכרטיסים מתאימים.':`זה לא ${n}.`}`});}
+  if(sub==='desc'){const h=R(2,9),t=R(3,9),u=R(2,9),n=h*100+t*10+u;
+    const good=P([[`${h*10+t} עשרות ו-${u} יחידות`,`${h*10+t} עשרות הן ${(h*10+t)*10}`],[`${h} מאות ו-${t*10+u} יחידות`,`${h} מאות הן ${h*100}`],[`${h} מאות, ${t-1} עשרות ו-${u+10} יחידות`,`${t-1} עשרות ו-${u+10} יחידות הן ${t*10+u}`]]);
+    const bad=shuffle([`${h} מאות ו-${t*10+u} עשרות`,`${n} מאות`,`${h*10+t} יחידות ו-${u} עשרות`,`${h} מאות, ${t} עשרות ו-${u+10} יחידות`,`${h*10+t} מאות ו-${u} יחידות`]).slice(0,3);
+    return choiceQ({key:'pds'+n+good[0],prompt:`איזה תיאור מתאים למספר <span class="hl">${n}</span>?`,c1:true,choices:shuffle([good[0],...bad]).map(x=>({label:x,value:x})),answer:good[0],
+      hints:['אפשר לתאר אותו מספר בכמה דרכים, לא רק לפי הספרות שלו.','10 יחידות = עשרת אחת. 10 עשרות = מאה אחת.','מחשבים כל תיאור: מאות כפול 100, עשרות כפול 10, ומוסיפים את היחידות.'],
+      explain:`${good[1]}, ולכן <b>${good[0]}</b> הן ${n}.`});}
+  if(sub==='conv'){const h=R(2,8),t=R(9,17),u=R(10,18),t1=t+1,ans=(h+1)*100+(t1-10)*10+u-10;
+    return boardQ({key:'pcv'+[h,t,u],prompt:`<span class="hl">${u} יחידות, ${t} עשרות ו-${h} מאות</span>. ממירים קודם את היחידות ואחר כך את העשרות. השלימו:`,answer:ans,cols:PVC,
+      m:[PVH,[{g:h},{g:t},{g:u},{l:'לפני ההמרה'}],[{v:h},{v:t1},{v:u-10},{l:'אחרי המרת היחידות'}],[{v:h+1},{v:t1-10},{v:u-10},{l:'אחרי המרת העשרות'}]],ord:['2,2','2,1','2,0','3,2','3,1','3,0'],
+      hints:['בכל המרה לוקחים 10 מטור אחד, ומוסיפים 1 לטור הבא משמאל.',`שורה ראשונה: מ-${u} יחידות לוקחים 10. נשארות ${u-10} יחידות, והעשרות <b>גדלות</b> ב-1.`,'שורה שנייה: עכשיו לוקחים 10 מהעשרות, והמאות גדלות ב-1. היחידות לא משתנות.'],
+      explain:`אחרי המרת היחידות: ${h} מאות, ${t1} עשרות, ${u-10} יחידות.<br>אחרי המרת העשרות: ${h+1} מאות, ${t1-10} עשרות, ${u-10} יחידות. המספר הוא <b>${ans}</b>.`});}
   if(sub==='digit'){
     const n=R(101,999),pl=P(PLACES),ans=Math.floor(n/pl.v)%10,[h,t,u]=digits(n);
     return numQ({key:'pd'+n+pl.v,prompt:`מהי <span class="hl">ספרת ה${pl.n}</span> במספר?`,
@@ -777,7 +837,51 @@ function tableHTML(a,b,copy){
   return `<div class="vcol tblwrap"><div class="bignum long">${a} + ${b} = <span class="tres" id="tres"></span></div>
     <div class="colx tbl" id="tbl"><span></span>${cry(0)}${cry(1)}<span></span><span></span>${COLN.map(n=>`<small>${n}</small>`).join('')}<span></span>${row(a,0)}<span class="op">+</span>${row(b,1)}<span></span><div class="res">${[0,1,2].map(c=>cel(2,c)).join('')}</div></div>
     <div class="vnote">יצא 10 או יותר? לחצו על הריבוע הקטן ורשמו 1</div></div>`}
+/* jumps on a number line; the places we land on are question marks */
+function lineSVG(a,j,op){const up=op==='+',X=up?[40,200,330]:[360,230,70],arc=(p,q,l)=>`<path d="M${p} 74 Q${(p+q)/2} 14 ${q} 74" fill="none" stroke="#2b62c9" stroke-width="3"/><text x="${(p+q)/2}" y="34" text-anchor="middle" font-size="19" font-weight="800" fill="#2b62c9">${op}${l}</text>`;
+  return `<svg class="nline" viewBox="0 0 400 112" direction="ltr" aria-hidden="true"><path d="M8 74 H388 M378 67 L390 74 L378 81" fill="none" stroke="#1b2856" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${arc(X[0],X[1],j[0])}${arc(X[1],X[2],j[1])}${X.map((x,i)=>`<path d="M${x} 67 V81" stroke="#1b2856" stroke-width="3"/><text x="${x}" y="103" text-anchor="middle" font-size="20" font-weight="800" fill="${i?'#d2302c':'#1b2856'}">${i?'?':a}</text>`).join('')}</svg>`}
+/* hanging mobiles: both arms weigh the same */
+const SHP={heart:(x,y)=>`<path d="M${x} ${y+13} C${x-22} ${y-2} ${x-12} ${y-17} ${x} ${y-7} C${x+12} ${y-17} ${x+22} ${y-2} ${x} ${y+13}Z" fill="#e4572e"/>`,tri:(x,y)=>`<path d="M${x} ${y-13} L${x+15} ${y+12} H${x-15}Z" fill="#1f7f55"/>`,
+  pent:(x,y)=>`<path d="M${x} ${y-14} L${x+15} ${y-3} L${x+9} ${y+13} H${x-9} L${x-15} ${y-3}Z" fill="#4b3aa0"/>`};
+const hang=(x,L,Rr)=>{const side=(px,l)=>`<path d="M${px} 26 V${40+(l.length-1)*31}" stroke="#d99a1c" stroke-width="3"/>${l.map((k,i)=>SHP[k](px,52+i*31)).join('')}`;
+  return `<path d="M${x} 4 V20 M${x-45} 26 Q${x-45} 20 ${x-37} 20 H${x+37} Q${x+45} 20 ${x+45} 26" fill="none" stroke="#d99a1c" stroke-width="4" stroke-linecap="round"/>${side(x-45,L)}${side(x+45,Rr)}`};
 function genAdd(sub){
+  if(sub==='sumConv'){let a,b;do{[a,b]=carryAdd()}while(carries(a,b)!==1);const A=digits(a),B=digits(b),S=A.map((x,i)=>x+B[i]),F=digits(a+b),i=S.findIndex(x=>x>9);
+    return boardQ({key:'csc'+a+'+'+b,prompt:'חברו כל טור בנפרד, ואחר כך המירו:',answer:a+b,cols:PVC,top:`<div class="bignum long">${a} + ${b}</div>`,
+      m:[PVH,[{v:S[0]},{v:S[1]},{v:S[2]},{l:'לפני ההמרה'}],[{v:F[0]},{v:F[1]},{v:F[2]},{l:'אחרי ההמרה'}]],ord:['1,2','1,1','1,0','2,2','2,1','2,0'],
+      hints:['בשורה הראשונה מחברים כל טור לבד. מותר לכתוב במשבצת גם מספר כמו 12!',`בטור ${PN[i]} יצא ${S[i]}. זה 10 או יותר, אז צריך להמיר.`,`לוקחים 10 מטור ${PN[i]}, ובטור הבא משמאל <b>מוסיפים</b> 1.`],
+      explain:`לפני ההמרה: ${S[0]} מאות, ${S[1]} עשרות, ${S[2]} יחידות.<br>${S[i]} ב${PN[i].slice(1)}: נשארים ${S[i]-10}, ומוסיפים 1 ל${PN[i-1].slice(1)}. ${eq(`${a} + ${b} = <b>${a+b}</b>`)}`});}
+  if(sub==='board'){const st=P([1,10,100]),sr=P([1,10,100].filter(x=>x!==st)),r=R(11,45)*10+(Math.random()<.4?R(1,8):0),c=R(10,Math.floor((980-r-sr-2*st)/10))*10,C=[c,c+st,c+2*st],W=[r,r+sr],hid=Math.random()<.6,k=R(0,2),k2=R(0,2);
+    return boardQ({key:'cbd'+[r,c,st,sr,hid,k,k2],prompt:'השלימו את לוח החיבור:',cols:'repeat(4,66px)',
+      m:[[{op:'+'},...C.map(g=>({g,hd:true}))],[{g:W[0],hd:true},...C.map((x,i)=>i===k2?{g:W[0]+x}:{v:W[0]+x})],[hid?{v:W[1],hd:true}:{g:W[1],hd:true},...C.map((x,i)=>i===k?{g:W[1]+x}:{v:W[1]+x})]],
+      ord:['1,1','1,2','1,3','2,0','2,1','2,2','2,3'],hints:['בכל משבצת כותבים את הסכום של המספר בתחילת השורה והמספר בראש הטור.','שימו לב מה משתנה בין הטורים. אם המספר בראש הטור גדל, גם הסכום גדל באותה כמות!',hid?`איך מוצאים מספר חסר בתחילת השורה? מהסכום ${W[1]+C[k]} מחסירים את ${C[k]}.`:`למשל: ${eq(`${W[0]} + ${C[0]}`)}.`],
+      explain:`בכל טור המספרים גדלים ב-${st}, ובשורה השנייה הם גדולים ב-${sr}.`});}
+  if(sub==='line'){const op=P(['+','−']),two=Math.random()<.6;let a,j;do{j=two?[R(1,5)*100,R(2,9)*10]:[R(2,9)*10,R(2,9)];a=R(105,960)}while(op==='+'?a+j[0]+j[1]>999:a-j[0]-j[1]<20);
+    const b=j[0]+j[1],d=op==='+'?1:-1,mid=a+d*j[0],ans=a+d*b;
+    return numQ({key:'cln'+a+op+b,prompt:'פתרו בעזרת הקפיצות על ישר המספרים:',visual:`<div class="vcol"><div class="bignum long">${a} ${op} ${b} = <span class="slot">?</span></div>${lineSVG(a,j,op)}</div>`,answer:ans,
+      hints:[`מפרקים את ${b} לשתי קפיצות: ${j[0]} ועוד ${j[1]}.`,`קפיצה ראשונה: ${eq(`${a} ${op} ${j[0]}`)}. לאן הגענו?`,`מהמקום שהגענו אליו ${d>0?'קופצים קדימה':'קופצים אחורה'} עוד ${j[1]}.`],
+      explain:`${eq(`${a} ${op} ${j[0]} = ${mid}`)}, &nbsp; ${eq(`${mid} ${op} ${j[1]} = <b>${ans}</b>`)}`});}
+  if(sub==='same'){let a,b,x;do{[a,b]=carryAdd();x=R(3,18)*10+P([0,0,5,7])}while(b<100||a+x>890||b-x<60||a+x===b);const S=a+b,mk=v=>{let p;do{p=R(105,v-60)}while(p===a||p===b);return[p,v-p]},good=[a+x,b-x];
+    const opts=[good,...shuffle([S+10,S-10,S+100,S-100,S+1]).filter(v=>v<=999&&v>250).slice(0,3).map(mk)],t=e=>`${e[0]} + ${e[1]}`;
+    return choiceQ({key:'csm'+t([a,b])+t(good),prompt:`לאיזה תרגיל יש <span class="hl">אותה תוצאה</span> כמו ל-${eq(t([a,b]))}?`,choices:shuffle(opts).map(e=>({label:eq(t(e)),value:t(e)})),answer:t(good),
+      hints:['פותרים קודם את התרגיל שבשאלה.',`התוצאה היא ${S}. עכשיו בודקים את ספרת היחידות בכל תשובה: אפשר לפסול מי שלא מתאים.`,'אם מספר אחד גדל והשני קטן באותה כמות, התוצאה לא משתנה!'],explain:`${eq(t([a,b])+' = '+S)}, &nbsp; ${eq(t(good)+' = '+S)}`});}
+  if(sub==='over'){const lim=R(3,7)*100,big=Math.random()<.6,mk=v=>{if(Math.random()<.5){const p=R(100,v-40);return[p,'+',v-p]}const q=R(30,Math.min(400,985-v));return[v+q,'−',q]};
+    const yes=()=>big?R(lim+25,lim+190):R(lim-190,lim-25),no=()=>big?R(lim-190,lim-25):R(lim+25,lim+190),opts=[mk(yes()),mk(no()),mk(no()),mk(no())],t=e=>e.join(' '),val=e=>e[1]==='+'?e[0]+e[2]:e[0]-e[2];if(new Set(opts.map(t)).size<4)return genAdd(sub);
+    return choiceQ({key:'cov'+lim+opts.map(t),prompt:`באיזה תרגיל התוצאה <span class="hl">${big?'גדולה':'קטנה'} מ-${lim}</span>? נסו בלי לחשב במדויק:`,choices:shuffle(opts).map(e=>({label:eq(t(e)),value:t(e)})),answer:t(opts[0]),
+      hints:['מסתכלים קודם על המאות: בערך כמה ייצא?','אפשר לעגל כל מספר למאה או לעשרת הקרובה ולחשב בראש.','אם יצא קרוב ל-'+lim+', מחשבים את התרגיל הזה במדויק.'],explain:opts.map(e=>eq(t(e)+' = '+val(e))).join('<br>')});}
+  if(sub==='take'){const need=Math.random()<.5,un=Math.random()<.5;let h,t,u,k;do{h=R(1,3);t=R(0,6);u=R(0,7);k=R(2,6)}while((un?u<k:t<k)!==need||(un&&need&&!t));const n=h*100+t*10+u,w=un?k:k*10;
+    return choiceQ({key:'ctk'+n+'-'+w,prompt:`אלה הכרטיסים שלנו, ומוציאים <span class="hl">${k} ${un?'יחידות':'עשרות'}</span>. האם צריך המרה?`,visual:`<div class="vcol">${cardsHTML([h,t,u])}</div>`,choices:[{label:'כן, צריך המרה',value:'y'},{label:'לא צריך',value:'n'}],answer:need?'y':'n',
+      hints:[`סופרים: כמה כרטיסים של ${un?1:10} יש לנו?`,`אפשר להוציא ${k} כרטיסים כאלה בלי לפרוט?`,un?'אם אין מספיק יחידות, ממירים עשרת אחת ל-10 יחידות.':'אם אין מספיק עשרות, ממירים מאה אחת ל-10 עשרות.'],
+      explain:`יש ${un?u:t} כרטיסים של ${un?1:10}, וצריך להוציא ${k}. ${need?'אין מספיק, אז <b>צריך המרה</b>.':'יש מספיק, אז <b>לא צריך המרה</b>.'} ${eq(`${n} − ${w} = ${n-w}`)}`});}
+  if(sub==='mobile'){const p=R(2,3),a=R(102,p===3?162:240),t=a*p,ans=t*2,H=Array(p).fill('heart');
+    return numQ({key:'cmb'+a+p,prompt:'שני הצדדים של כל מתלה שווים. כמה שווה <span class="hl">המחומש הסגול</span>?',answer:ans,
+      visual:`<div class="vcol"><svg class="mobile" viewBox="0 0 380 135" direction="ltr" aria-hidden="true">${hang(70,H,['tri'])}${hang(215,['pent'],['tri','tri'])}${SHP.heart(300,50)}<text x="322" y="57" font-size="22" font-weight="800" fill="#1b2856">= ${a}</text>${SHP.pent(300,95)}<text x="322" y="102" font-size="22" font-weight="800" fill="#d2302c">= ?</text></svg></div>`,
+      hints:['מתחילים מהמתלה שיש בו לבבות, כי את הלב אנחנו כבר יודעים.',`משולש אחד שווה ${p} לבבות: ${eq(Array(p).fill(a).join(' + '))}.`,'המחומש שווה שני משולשים. מחברים את המשולש לעצמו.'],
+      explain:`משולש: ${eq(Array(p).fill(a).join(' + ')+' = '+t)}<br>מחומש: ${eq(`${t} + ${t} = <b>${ans}</b>`)}`});}
+  if(sub==='ineq'){const lo=R(1,6)*10,hi=lo+10,b=R(12,80)*10,x=R(lo+1,hi-1),S='<svg viewBox="-17 -17 34 34" width="1em" height="1em" style="vertical-align:-.12em"><path d="M0-14L15-3L9 13H-9L-15-3Z" fill="#6fa8e8"/></svg>';
+    return choiceQ({key:'civ'+[b,lo,x],prompt:'איזה מספר יכול להתאים לצורה <span class="hl">בשתי השורות</span>?',visual:`<div class="vcol"><div class="bignum long">${S} &lt; ${hi}</div><div class="bignum long">${b} + ${S} &gt; ${b+lo}</div></div>`,
+      choices:shuffle([x,lo,hi,Math.random()<.5?lo-R(1,8):hi+R(1,9)]).map(v=>({label:String(v),value:v})),answer:x,
+      hints:['המספר צריך להתאים לשתי השורות, לא רק לאחת.',`שורה ראשונה: המספר קטן מ-${hi}, אז ${hi} עצמו לא מתאים.`,`שורה שנייה: ${eq(`${b} + ${lo} = ${b+lo}`)}, אבל צריך <b>יותר</b> מ-${b+lo}.`],explain:`המספר גדול מ-${lo} וקטן מ-${hi}, לכן <b>${x}</b> מתאים: ${eq(`${b} + ${x} = ${b+x}`)}.`});}
   if(sub==='tabAdd'||sub==='tabCopy'){const[a,b]=carryAdd(),copy=sub==='tabCopy';
     return{type:'table',key:'ct'+copy+a+'+'+b,a,b,copy,answer:a+b,prompt:copy?'העתיקו את התרגיל לטבלה ופתרו:':'פתרו את התרגיל בטבלה:',visual:tableHTML(a,b,copy),
       hints:[(copy?'כותבים יחידות מתחת ליחידות, עשרות מתחת לעשרות ומאות מתחת למאות. ':'')+addHints(a,b)[0].replace('מתחילים תמיד','פותרים תמיד'),...addHints(a,b).slice(1)],explain:colExplain(a,b,'+')};}
@@ -856,6 +960,12 @@ function multHints(a,b){
   return h;
 }
 function genMul(sub){
+  if(sub==='board'){const w=shuffle(tables().filter(x=>x>1)).slice(0,2);while(w.length<2){const x=R(2,9);if(!w.includes(x))w.push(x)}
+    const C=shuffle([2,3,4,5,6,7,8,9,10]).slice(0,3),k=R(0,2),r0=R(0,1);if(Math.random()<.3)C[(k+1)%3]=0;const g=(k+2)%3;
+    const cell=(r,c)=>c===k&&r===r0||c===g&&r!==r0?{g:w[r]*C[c]}:{v:w[r]*C[c]};
+    return boardQ({key:'mbd'+w+'|'+C+k+r0,prompt:'השלימו את לוח הכפל:',cols:'repeat(4,62px)',m:[[{op:'×'},...C.map((x,i)=>i===k?{v:x,hd:true}:{g:x,hd:true})],...w.map((x,r)=>[{g:x,hd:true},...C.map((_,c)=>cell(r,c))])],
+      ord:['0,'+(k+1),'1,1','1,2','1,3','2,1','2,2','2,3'],hints:['בכל משבצת כותבים את המכפלה של המספר בתחילת השורה והמספר בראש הטור.',`המספר החסר למעלה: ${w[r0]} כפול כמה שווה ${w[r0]*C[k]}?`,C.includes(0)?'כל מספר כפול 0 שווה 0.':'אם לא זוכרים תרגיל, אפשר לספור בקפיצות.'],
+      explain:`המספר החסר למעלה: ${eq(`${w[r0]} × ${C[k]} = ${w[r0]*C[k]}`)}.`});}
   const a=tab(),b=Math.random()<.85?R(2,10):R(1,10),c=a*b;
   if(sub==='prod'){const [x,y]=Math.random()<.5?[a,b]:[b,a];
     return numQ({key:'m'+x+'x'+y,prompt:'פתרו את התרגיל:',visual:`<div class="bignum">${x} × ${y} = <span class="slot">?</span></div>`,answer:c,hints:multHints(x,y),explain:`${eq(x+' × '+y+' = '+c)}`});}
@@ -998,6 +1108,10 @@ const ORD='הסדר: קודם <b>סוגריים</b>, אחר כך <b>כפל וח�
 const stepsTxt=t=>solveTok(t).steps.map(s=>eq(`${s.t} = ${s.r}`)).join(', &nbsp; ');
 const opsWhy=t=>t.includes('(')?'יש כאן סוגריים – מה שבתוכם נפתר ראשון.':t.some(x=>x==='×'||x===':')?(t.some(x=>x==='+'||x==='−')?'אין סוגריים, אז כפל וחילוק קודמים לחיבור ולחיסור – גם אם הם לא ראשונים בתרגיל!':'יש כאן רק כפל וחילוק. הם שווים בחשיבות, אז פותרים משמאל לימין.'):'יש כאן רק חיבור וחיסור. הם שווים בחשיבות, אז פותרים משמאל לימין.';
 function genOps(sub){
+  if(sub==='bigPar'||sub==='bigParH'){let t,s;do{const a=R(300,995),b=sub==='bigPar'?P([R(2,9)*10,R(1,4)*100]):R(121,480),c=sub==='bigPar'?(b>=100?R(1,9)*10:R(2,9)):R(102,390);
+      t=P([[a,'−','(',b,'+',c,')'],[a,'−','(',b,'−',c,')'],[a,'+','(',b,'−',c,')'],...(sub==='bigPar'?[[a,'−',b,'+',c],[a,'−',b,'−',c]]:[])]);s=solveTok(t)}while(!s.ok||s.val<20||s.steps.some(x=>x.r>999||x.r<1));
+    const txt=tokTxt(t);return numQ({key:'obp'+txt,prompt:'פתרו לפי סדר פעולות החשבון:',visual:`<div class="bignum long">${txt} = <span class="slot">?</span></div>`,answer:s.val,
+      hints:[t.includes('(')?'כשיש סוגריים, פותרים קודם את מה שבתוכם.':'אין סוגריים, ויש רק חיבור וחיסור. פותרים לפי הסדר, משמאל לימין.',`מתחילים מ-${eq(s.steps[0].t)}. אפשר לכתוב את התוצאה מעל, עם קשת ⌒.`,`עכשיו פותרים את התרגיל שהתקבל: ${eq(s.steps[1].t)}.`],explain:stepsTxt(t)});}
   const KIND={mul:'mul',mulB:'mulB',par:'par',left:'left',two:'two',long:'long'};
   if(KIND[sub]){const t=mkTok(KIND[sub]),s=solveTok(t),txt=tokTxt(t);
     return numQ({key:'o'+txt,prompt:'פתרו לפי סדר פעולות החשבון:',visual:`<div class="bignum long">${txt} = <span class="slot">?</span></div>`,answer:s.val,tok:t,
@@ -1072,6 +1186,9 @@ const ACT=[['שיעור','השיעור',0],['סרט','הסרט',0],['חוג שח
 const jump=(s,e)=>{const next=Math.ceil((s+1)/60)*60;if(e<=next)return `מ-${T(s)} עד ${T(e)}: <b>${e-s}</b> דקות.`;const a=next-s,b=e-next;return `מ-${T(s)} עד ${T(next)}: ${a} דקות.${b?` מ-${T(next)} עד ${T(e)}: ${b} דקות. ביחד ${eq(`${a} + ${b} = <b>${a+b}</b>`)}`:''}`};
 const durTxt=d=>{const h=Math.floor(d/60),m=d%60,H=h===1?'שעה':h===2?'שעתיים':h+' שעות';return !h?`${m} דקות`:!m?H:`${H} ו-${m} דקות`};
 function genTime(sub){
+  if(sub==='seq'){const st=P([15,30,60,75,90]),a=R(4,27)*15,at=a+3*st;
+    return timeQ({key:'tsq'+a+'_'+st,at,prompt:'השעונים מתקדמים כל פעם <span class="hl">באותו זמן</span>. מה תהיה השעה בשעון הרביעי?',visual:`<div class="clocks3">${[0,1,2].map(i=>`<div class="angbox"><span class="alabel">${i+1}</span>${clockSVG(a+i*st)}</div>`).join('')}</div>`,
+      hints:['כותבים את השעה שבכל שעון.',`כמה זמן עבר מהשעון הראשון (${show12(a)}) לשני (${show12(a+st)})?`,`בכל פעם עוברים ${durTxt(st)}. מוסיפים אותם לשעון השלישי.`],explain:`בכל פעם עוברים ${durTxt(st)}: ${[0,1,2].map(i=>show12(a+i*st)).join(', ')}, ואז <b>${show12(at)}</b>.`});}
   if(sub==='read'||sub==='readH'){let t;do{t=sub==='read'?rt():rt(1)}while(sub==='readH'&&t%5===0);
     const h=Math.floor(t/60)||12,late=t%60>=30;
     return timeQ({key:'tr'+t,at:t<60?t+720:t,prompt:'מה השעה?',visual:`<div class="vcol"><div class="clock">${clockSVG(t)}</div>${HANDS}</div>`,
@@ -1168,6 +1285,8 @@ const WP=[
  ()=>{const p=per();const[a,b]=carrySub();return{t:`בספרייה של ${p.n} היו ${a} ספרים. השאילו ${b} ספרים. כמה ספרים נשארו בספרייה?`,ans:a-b,h:'השאילו ספרים – הם יצאו מהספרייה, ולכן נשארו פחות.',ex:`${a} − ${b} = ${a-b}`}},
  ()=>{const p=per(),s=R(84,216)*5,d=R(3,11)*5;return{t:`${p.n} ${G(p,'יצא','יצאה')} מהבית בשעה ${T(s)} ${G(p,'והגיע','והגיעה')} לסבתא בשעה ${T(s+d)}. כמה דקות נמשכה הדרך?`,ans:d,h:'כמה זמן עבר מהיציאה עד ההגעה? אפשר לקפוץ קודם לשעה השלמה.',ex:`${T(s)} → ${T(s+d)}`}},
  ()=>{const p=per(),m=P([10,15,20]),k=R(2,m===20?5:6);return{t:`${p.n} ${G(p,'מתאמן','מתאמנת')} בנגינה ${m} דקות בכל יום. כמה דקות ${G(p,'הוא מתאמן','היא מתאמנת')} ב-${k} ימים?`,ans:k*m,h:'בכל יום אותו מספר דקות – אלה קבוצות שוות.',ex:`${k} × ${m} = ${k*m}`}},
+ ()=>{const[a,b]=carryAdd();return{t:`לפארק המים הגיעו ${a} מבקרים בחודש יולי ו-${b} מבקרים בחודש אוגוסט. כמה מבקרים הגיעו בשני החודשים יחד?`,ans:a+b,h:'"בשני החודשים יחד" – מחברים את שתי הכמויות.',ex:`${a} + ${b} = ${a+b}`}},
+ ()=>{const a=R(115,680),b=R(3,9)*10+R(3,9);return{t:`ביום ראשון יצאו מהמפעל ${a} כדורי טניס. ביום שני יצאו ${b} כדורים יותר מאשר ביום ראשון. כמה כדורים יצאו ביום שני?`,ans:a+b,h:'"יותר מ..." – ביום שני הכמות גדולה יותר. איזו פעולה מתאימה?',ex:`${a} + ${b} = ${a+b}`}},
 ];
 /* harder (two-step) word problems – used at the end of a round */
 const WPH=[
@@ -1340,12 +1459,12 @@ function polyAngles(p){const n=p.length;return p.map((v,i)=>{const A=p[(i+n-1)%n
 
 /* ================== topics ================== */
 const TOPICS=[
- {id:'pv',name:'המבנה העשרוני',sub:'מאות, עשרות ויחידות עד 1,000',gen:genPV,subs:['digit','compose','value','expand','blocks','compare','plusminus','build','wordsAny','valueWhich','between','hundreds','money','regroup','to1000'],hard:['composeH','plusminusH','compareExp','props']},
- {id:'add',name:'חיבור וחיסור',sub:'עד 1,000 עם המרה',gen:genAdd,subs:['tabCopy','tabCopy','tabCopy','tabAdd','tabAdd','colAdd','colSub','colSub','rowAdd','rowSub','tens','miss','missFirst','pick','check','digit'],hard:['zeros','zeros','chain','digitH','cmpNoCalc']},
- {id:'mul',name:'כפל וחילוק',sub:'עד 100 – לוח הכפל',gen:genMul,subs:['prod','prod','div','div','missing','array','tf','which','family','missingDiv','multipleOf','notMultiple'],hard:['chainMul','chainMD','chainMD','cmpExpr','ineqMul','commut']},
- {id:'ops',name:'סדר פעולות חשבון',sub:'סוגריים, כפל וחילוק, חיבור וחיסור',gen:genOps,subs:['mul','mul','mulB','par','par','left','two','first','check','cmp','pick'],hard:['long','long','where','miss','story']},
+ {id:'pv',name:'המבנה העשרוני',sub:'מאות, עשרות ויחידות עד 1,000',gen:genPV,subs:['digit','compose','value','expand','blocks','compare','plusminus','build','wordsAny','valueWhich','between','hundreds','money','regroup','to1000','packs','packs','cards','desc','conv','conv'],hard:['composeH','plusminusH','compareExp','props']},
+ {id:'add',name:'חיבור וחיסור',sub:'עד 1,000 עם המרה',gen:genAdd,subs:['tabCopy','tabCopy','tabCopy','tabAdd','tabAdd','sumConv','sumConv','board','line','same','over','take','colAdd','colSub','colSub','rowAdd','rowSub','tens','miss','missFirst','pick','check','digit'],hard:['zeros','zeros','chain','digitH','cmpNoCalc','mobile','ineq']},
+ {id:'mul',name:'כפל וחילוק',sub:'עד 100 – לוח הכפל',gen:genMul,subs:['prod','prod','div','div','missing','array','tf','which','family','missingDiv','multipleOf','notMultiple','board','board'],hard:['chainMul','chainMD','chainMD','cmpExpr','ineqMul','commut']},
+ {id:'ops',name:'סדר פעולות חשבון',sub:'סוגריים, כפל וחילוק, חיבור וחיסור',gen:genOps,subs:['mul','mul','mulB','par','par','left','two','first','check','cmp','pick','bigPar','bigPar'],hard:['bigParH','long','long','where','miss','story']},
  {id:'ang',name:'זוויות',sub:'שיום, השוואה וסרטוט',gen:genAng,subs:['name','name','compare','pick','draw','draw','clock','shape','isAngle','name4','relation','extreme'],hard:['compareH','poly','extremeH']},
- {id:'time',name:'מדידת זמן',sub:'שעון מחוגים, שעון דיגיטלי וחישובי זמן',gen:genTime,subs:['read','read','which','words','toWords','set','set','h24','units','dur','dur','end','end'],hard:['readH','durH','start','two']},
+ {id:'time',name:'מדידת זמן',sub:'שעון מחוגים, שעון דיגיטלי וחישובי זמן',gen:genTime,subs:['read','read','which','words','toWords','set','set','h24','units','dur','dur','end','end'],hard:['readH','durH','start','two','seq']},
  {id:'word',name:'שאלות מילוליות',sub:'סיפורים עם מספרים',gen:genWord,subs:[...WP.map((_,i)=>i),'op','op','op'],hard:[...WPH.map((_,i)=>'h'+i)]},
 ];
 /* n questions; the last hardN come from the topic's harder question types */
@@ -1547,21 +1666,23 @@ $('hintBtn').onclick=()=>{const q=G_.qs[G_.i];if(q.hintsShown>=q.hints.length||q
   const h=q.hints[q.hintsShown++];const d=document.createElement('div');d.className='hint';d.innerHTML=`<span class="hn">${q.hintsShown}.</span><span>${h}</span>`;
   $('hints').appendChild(d);SFX.hint();say(P(['הנה רמז קטן!','רמז בדרך…','בואו נחשוב יחד']),'think');updHintBtn();d.scrollIntoView({behavior:'smooth',block:'nearest'})};
 /* ---- fill-in table: q.t holds the digits by square ("row,column"), q.cur is the square being written ---- */
-const tblWant=q=>Object.fromEntries([q.a,q.b,q.answer].flatMap((n,r)=>r<2&&!q.copy?[]:[...String(n).padStart(3,' ')].map((d,c)=>[r+','+c,d.trim()])));
-function initTable(q){const w=tblWant(q);q.t={};q.cry={};
+const tblWant=q=>q.want||Object.fromEntries([q.a,q.b,q.answer].flatMap((n,r)=>r<2&&!q.copy?[]:[...String(n).padStart(3,' ')].map((d,c)=>[r+','+c,d.trim()])));
+function initTable(q){const w=tblWant(q);q.t={};q.cry={};q.fresh=false;
   /* copy the numbers from left to right, then solve from the units; squares that stay empty (78 has no hundreds) are skipped */
-  q.order=['0,0','0,1','0,2','1,0','1,1','1,2','2,2','2,1','2,0'].filter(k=>w[k]);q.cur=q.order[0];
-  $('tbl').querySelectorAll('.cel').forEach(b=>b.onclick=()=>{if(q.done)return;SFX.click();q.cur=b.dataset.r+','+b.dataset.c;drawTable(q)});
+  q.order=(q.ord||['0,0','0,1','0,2','1,0','1,1','1,2','2,2','2,1','2,0']).filter(k=>w[k]);q.cur=q.order[0];
+  $('tbl').querySelectorAll('.cel').forEach(b=>b.onclick=()=>{if(q.done)return;SFX.click();q.cur=b.dataset.r+','+b.dataset.c;q.fresh=true;drawTable(q)});
   $('tbl').querySelectorAll('.cry').forEach(b=>b.onclick=()=>{if(q.done)return;SFX.click();const c=b.dataset.cry;q.cry[c]=!q.cry[c];drawTable(q)});
   drawTable(q)}
 function drawTable(q,bad=[]){
   $('tbl').querySelectorAll('.cel').forEach(b=>{const k=b.dataset.r+','+b.dataset.c;b.textContent=q.t[k]||'';b.classList.toggle('cur',!q.done&&k===q.cur);b.classList.toggle('bad',bad.includes(k))});
   $('tbl').querySelectorAll('.cry').forEach(b=>{const on=!!q.cry[b.dataset.cry];b.textContent=on?'1':'';b.classList.toggle('on',on)});
-  $('tres').textContent=[0,1,2].map(c=>q.t['2,'+c]||' ').join('')}
+  if($('tres'))$('tres').textContent=[0,1,2].map(c=>q.t['2,'+c]||' ').join('')}
 /* a 0 in a square that should stay empty (078) is fine too */
 const tblBad=q=>Object.entries(tblWant(q)).filter(([k,d])=>(q.t[k]||'')!==d&&!(d===''&&q.t[k]==='0')).map(([k])=>k);
 function tableKey(q,k){const i=q.order.indexOf(q.cur);
-  if(k==='ok'){const miss=q.order.find(x=>!q.t[x]);if(miss){q.cur=miss;drawTable(q);shakeEl($('tbl').querySelector('.cur'));return}submit(q.t);return}
+  if(q.board&&k!=='ok'){/* whole numbers: digits are added to the square until ✓ moves on */
+    const o=q.t[q.cur]||'';if(k==='del')q.t[q.cur]=o.slice(0,-1);else q.t[q.cur]=q.fresh||o==='0'?k:o.length<3?o+k:o;q.fresh=false;drawTable(q);return}
+  if(k==='ok'){const miss=q.order.slice(i+1).find(x=>!q.t[x])||q.order.find(x=>!q.t[x]);if(miss){const stay=q.board&&q.t[q.cur];q.cur=miss;q.fresh=false;drawTable(q);if(!stay)shakeEl($('tbl').querySelector('.cur'));return}submit(q.t);return}
   if(k==='del'){if(!q.t[q.cur]&&i>0)q.cur=q.order[i-1];delete q.t[q.cur]}
   else{q.t[q.cur]=k;const next=q.order.slice(i+1).find(x=>!q.t[x])||q.order.find(x=>!q.t[x]);if(next)q.cur=next}
   drawTable(q)}
@@ -1592,7 +1713,7 @@ document.addEventListener('keydown',e=>{
   const ae=document.activeElement,onBtn=document.body.classList.contains('nav')&&ae&&ae.tagName==='BUTTON';
   if((e.key==='Enter'||e.key===' ')&&onBtn)return; /* the browser clicks the focused button */
   if(q.done&&(e.key==='Enter'||e.key===' ')){const nb=$('nextBtn');if(nb){e.preventDefault();nb.click()}return}
-  if(q.type==='num'||q.type==='table'){if(/^[0-9]$/.test(e.key)){if(ae&&ae.classList.contains('cel'))q.cur=ae.dataset.r+','+ae.dataset.c;if(ae&&ae.blur)ae.blur();document.body.classList.remove('nav');keyPress(e.key)}else if(e.key==='Backspace')keyPress('del');else if(e.key==='Enter'){e.preventDefault();keyPress('ok')}}
+  if(q.type==='num'||q.type==='table'){if(/^[0-9]$/.test(e.key)){if(ae&&ae.classList.contains('cel')&&q.cur!==ae.dataset.r+','+ae.dataset.c){q.cur=ae.dataset.r+','+ae.dataset.c;q.fresh=true}if(ae&&ae.blur)ae.blur();document.body.classList.remove('nav');keyPress(e.key)}else if(e.key==='Backspace')keyPress('del');else if(e.key==='Enter'){e.preventDefault();keyPress('ok')}}
   else if(q.type==='choice'&&/^[1-4]$/.test(e.key)){const b=document.querySelectorAll('.choice')[+e.key-1];b&&b.click()}
 });
 function shakeEl(el){if(!el)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
@@ -1615,12 +1736,12 @@ function submit(v,btn){
     SFX.bad();G_.streak=0;
     if(q.attempts<q.max){say(P(MSG.retry),'sad');const hb=$('hintBtn');if(!hb.disabled)hb.classList.add('glow');
       if(q.type==='num'){typed='';setTimeout(()=>{const b=$('ansbox');if(b){b.innerHTML=cells('',q);b.classList.add('empty')}},450)}
-      if(q.type==='table'){const bad=tblBad(q);q.cur=q.order.find(k=>bad.includes(k))||bad[0];drawTable(q,bad);say('כמעט! בדקו שוב את המשבצות האדומות','sad')}
+      if(q.type==='table'){const bad=tblBad(q);q.cur=q.order.find(k=>bad.includes(k))||bad[0];q.fresh=true;drawTable(q,bad);say('כמעט! בדקו שוב את המשבצות האדומות','sad')}
       if(q.type==='draw')say('כמעט! נסובב עוד קצת ונבדוק שוב (אפשר להיעזר בפינת הדף)','sad');
     }else{
       q.done=true;G_.res[G_.i]='bad';if(q.type==='table')drawTable(q,tblBad(q));
       let ansTxt='';
-      if(q.type==='num'||q.type==='table')ansTxt=`התשובה הנכונה: <b style="font-size:24px">${q.time?T(q.at):fmt(q.answer)}</b><br>`;
+      if(q.ansTxt)ansTxt=q.ansTxt;else if(q.type==='num'||q.type==='table')ansTxt=`התשובה הנכונה: <b style="font-size:24px">${q.time?T(q.at):fmt(q.answer)}</b><br>`;
       else if(q.type==='choice'){const c=q.choices.find(c=>c.value===q.answer);ansTxt=`התשובה הנכונה: <b>${c.label}</b><br>`;
         document.querySelectorAll('.choice').forEach((b,i)=>{if(q.choices[i].value===q.answer)b.classList.add('right')})}
       else if(q.type==='clock')ansTxt=`כך נראית השעה ${show12(q.answer)}:<div class="clock">${clockSVG(q.answer)}</div>`;
@@ -1702,7 +1823,7 @@ function renderStickers(){
   $('stBack').onclick=()=>{renderHome();show('home')};
 }
 let instEvt=null;
-const APP_VERSION='v4'; /* keep in sync with VERSION in sw.js */
+const APP_VERSION='v5'; /* keep in sync with VERSION in sw.js */
 function renderSettings(){const S=DATA.settings;
   $('settings').innerHTML=`<div class="topbar"><button class="xbtn" id="setBack" aria-label="חזרה לתפריט">✕</button><h2 class="ttl">הגדרות</h2></div>
    <div class="setcard"><h3>רמת השאלות בנושאים</h3><p>בכל סיבוב של נושא יש 10 שאלות.</p>
