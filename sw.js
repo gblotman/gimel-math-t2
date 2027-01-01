@@ -1,6 +1,6 @@
 // Bump VERSION when deploying changes so clients refresh the cache.
 // Also update APP_VERSION in index.html (shown on the settings screen).
-const VERSION = 'v8';
+const VERSION = 'v9';
 // gimel-h1-math is served from the same origin, so only ever delete caches with our own prefix.
 const PREFIX = 'gimel-math-t2-';
 const CACHE = PREFIX + VERSION;
